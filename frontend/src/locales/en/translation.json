@@ -1,0 +1,194 @@
+{
+  "profile": "Profile",
+  "signOut": "Sign Out",
+  "saveToCloud": "Save to Cloud",
+  "loadFromCloud": "Load from Cloud",
+  "localSave": "Local Save",
+  "cloudSave": "Cloud Save",
+  "chooseSaveMethod": "Choose where to save your game:",
+  "cloudSaveDescription": "Your game will be saved to your account and accessible from any device.",
+  "localSaveDescription": "Your game will be saved only on this device.",
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "error": "Error",
+  "success": "Success",
+  "gameSaved": "Game saved successfully!",
+  "gameLoaded": "Game loaded successfully!",
+  "saveError": "Failed to save game.",
+  "loadError": "Failed to load game.",
+  "profileSettings": "Profile & Settings",
+  "email": "Email",
+  "uid": "User ID",
+  "storage": "Storage",
+  "storageChoice": "Storage Choice",
+  "changeSaveMethod": "Change Save Method",
+  "cloud": "Cloud",
+  "local": "Local",
+  "notSignedIn": "Not signed in",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "deleteAccount": "Delete Account",
+  "deleteAccountConfirm": "Are you sure you want to delete your account? This cannot be undone.",
+  "accountDeleted": "Account deleted successfully.",
+  "accountDeleteError": "Failed to delete account.",
+  "profileUpdated": "Profile updated successfully.",
+  "profileUpdateError": "Failed to update profile.",
+  "appTitle": "The Immigrants",
+  "territories": "Territories",
+  "totalPopulation": "Total: {{population}}",
+  "admin.techTree": "Technology Tree",
+  "tech.advancedAgriculture": "Advanced Agriculture",
+  "tech.efficientTransport": "Efficient Transport",
+  "tech.universalHealthcare": "Universal Healthcare",
+  "locked": "LOCKED",
+  "nextUnlock": "Next unlock: {{territory}} at {{threshold}} people",
+  "allTerritoriesUnlocked": "All territories unlocked!",
+  "settings": "Settings",
+  "language": "Language",
+  "gameSpeed": "Game Speed",
+  "normalSpeed": "Normal",
+  "fastSpeed": "Fast",
+  "veryFastSpeed": "Very Fast",
+  "slowSpeed": "Slow",
+  "territory": {
+    "village": {
+      "name": "Rural Village",
+      "description": "A small farming community where it all begins."
+    },
+    "suburbs": {
+      "name": "Suburbs",
+      "description": "A quiet residential area on the outskirts of the city."
+    },
+    "urban_center": {
+      "name": "Urban Center",
+      "description": "A bustling city with job opportunities and cultural diversity."
+    },
+    "metropolis": {
+      "name": "Metropolis",
+      "description": "A massive, thriving city spanning multiple districts."
+    },
+    "border_town": {
+      "name": "Border Town",
+      "description": "A strategic location for those seeking refuge and new beginnings."
+    },
+    "coastal_port": {
+      "name": "Coastal Port",
+      "description": "A maritime hub with fishing and trade opportunities."
+    },
+    "cave_network": {
+      "name": "Cave Network",
+      "description": "Underground caves providing shelter and protection."
+    },
+    "underground_city": {
+      "name": "Underground City",
+      "description": "A hidden city beneath the surface with advanced facilities."
+    },
+    "mountain_settlement": {
+      "name": "Mountain Settlement",
+      "description": "High-altitude community with stunning views and clean air."
+    },
+    "desert_outpost": {
+      "name": "Desert Outpost",
+      "description": "Solar-powered settlement in the harsh desert environment."
+    },
+    "arctic_base": {
+      "name": "Arctic Base",
+      "description": "Research and residential facilities in the frozen wilderness."
+    },
+    "moon_colony": {
+      "name": "Lunar Colony",
+      "description": "The first permanent human settlement on the Moon."
+    },
+    "orbital_platform": {
+      "name": "Orbital Platform",
+      "description": "Space-based habitat orbiting Earth."
+    },
+    "space_station_alpha": {
+      "name": "Space Station Alpha",
+      "description": "Advanced interplanetary hub for deep space exploration."
+    },
+    "interstellar_ark": {
+      "name": "Interstellar Ark",
+      "description": "A generational ship traveling to a new star system."
+    }
+  },
+  "auth": {
+    "welcomeBack": "Welcome Back Commander",
+    "registerId": "Register Database ID",
+    "emailLabel": "Transmission Code (Email)",
+    "passwordLabel": "Access Cipher (Password)",
+    "loginBtn": "Initialize Link",
+    "registerBtn": "Register Credentials",
+    "loading": "Establishing Link...",
+    "toggleRegister": "Require new database ID? Register",
+    "toggleLogin": "Existing Commander? Initialize Link",
+    "configMissing": "Firebase authentication is not configured. Please provide NEXT_PUBLIC_FIREBASE_API_KEY.",
+    "errors": {
+      "default": "Authentication failed.",
+      "invalidCredential": "Invalid credential provided.",
+      "userNotFound": "No user found with that email.",
+      "wrongPassword": "Incorrect password.",
+      "emailInUse": "This email is already registered.",
+      "weakPassword": "Password is too weak."
+    }
+  },
+  "ui": {
+    "subtitle": "From Caves to Space Stations",
+    "commander": "Commander {{name}}",
+    "save": "Save",
+    "signInUp": "Sign In / Sign Up",
+    "totalImmigrants": "Total Immigrants Assisted",
+    "guideImmigrants": "Guide Immigrants",
+    "capacityUsage": "Capacity usage",
+    "eventLog": "Event Log",
+    "awaiting": "Awaiting transmission...",
+    "population": "Population",
+    "techTree": "Technology Tree",
+    "techTreePlaceholder": "Develop research nodes to unlock powerful modifiers.",
+    "techTreeComingSoon": "Tech tree coming soon!",
+    "research": "Research",
+    "unresearch": "Unresearch",
+    "perSecond": "+{{amount}} / sec",
+    "perClick": "+{{amount}} per click",
+    "statePolicies": "State Policies",
+    "active": "Active",
+    "inactive": "Inactive",
+    "immigrationEffect": "Immigration {{amount}}",
+    "departuresEffect": "Departures {{amount}}"
+  },
+  "policies": {
+    "openBorders": "Open Borders",
+    "closedBorders": "Closed Borders",
+    "description": {
+      "openBorders": "More people arrive, but slightly more leave.",
+      "closedBorders": "Fewer people arrive, but far fewer leave."
+    }
+  },
+  "admin": {
+    "title": "Admin - Event Manager",
+    "back": "Back to game",
+    "policies": "Policies",
+    "id": "ID",
+    "titleCol": "Title",
+    "type": "Type",
+    "territory": "Territory",
+    "population": "Population",
+    "probability": "Probability",
+    "category": "Category",
+    "threshold": "Threshold",
+    "actions": "Actions",
+    "newEvent": "New event",
+    "editEvent": "Edit event",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "description": "Description",
+    "simulateHour": "Simulate 1 Hour",
+    "simulated": "Simulated {{hours}} hour(s) of ticks"
+  },
+  "auto": {
+    "test": {
+      "key": "auto.test.key"
+    }
+  }
+}

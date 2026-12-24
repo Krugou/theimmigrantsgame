@@ -1,0 +1,194 @@
+{
+  "profile": "TODO: Translate - Profile",
+  "signOut": "TODO: Translate - Sign Out",
+  "saveToCloud": "TODO: Translate - Save to Cloud",
+  "loadFromCloud": "TODO: Translate - Load from Cloud",
+  "localSave": "TODO: Translate - Local Save",
+  "cloudSave": "TODO: Translate - Cloud Save",
+  "chooseSaveMethod": "TODO: Translate - Choose where to save your game:",
+  "cloudSaveDescription": "TODO: Translate - Your game will be saved to your account and accessible from any device.",
+  "localSaveDescription": "TODO: Translate - Your game will be saved only on this device.",
+  "confirm": "TODO: Translate - Confirm",
+  "cancel": "TODO: Translate - Cancel",
+  "error": "TODO: Translate - Error",
+  "success": "TODO: Translate - Success",
+  "gameSaved": "TODO: Translate - Game saved successfully!",
+  "gameLoaded": "TODO: Translate - Game loaded successfully!",
+  "saveError": "TODO: Translate - Failed to save game.",
+  "loadError": "TODO: Translate - Failed to load game.",
+  "profileSettings": "TODO: Translate - Profile & Settings",
+  "email": "TODO: Translate - Email",
+  "uid": "TODO: Translate - User ID",
+  "storage": "TODO: Translate - Storage",
+  "storageChoice": "TODO: Translate - Storage Choice",
+  "changeSaveMethod": "TODO: Translate - Change Save Method",
+  "cloud": "TODO: Translate - Cloud",
+  "local": "TODO: Translate - Local",
+  "notSignedIn": "TODO: Translate - Not signed in",
+  "signIn": "TODO: Translate - Sign In",
+  "signUp": "TODO: Translate - Sign Up",
+  "deleteAccount": "TODO: Translate - Delete Account",
+  "deleteAccountConfirm": "TODO: Translate - Are you sure you want to delete your account? This cannot be undone.",
+  "accountDeleted": "TODO: Translate - Account deleted successfully.",
+  "accountDeleteError": "TODO: Translate - Failed to delete account.",
+  "profileUpdated": "TODO: Translate - Profile updated successfully.",
+  "profileUpdateError": "TODO: Translate - Failed to update profile.",
+  "appTitle": "Siirtolaiset",
+  "territories": "Alueet",
+  "totalPopulation": "Yhteensä: {{population}}",
+  "admin.techTree": "Teknologiapuu",
+  "tech.advancedAgriculture": "Edistynyt maatalous",
+  "tech.efficientTransport": "Tehokas kuljetus",
+  "tech.universalHealthcare": "Yleinen terveydenhuolto",
+  "locked": "LUKITTU",
+  "nextUnlock": "Seuraava avaus: {{territory}} {{threshold}} ihmisellä",
+  "allTerritoriesUnlocked": "Kaikki alueet avattu!",
+  "settings": "Asetukset",
+  "language": "Kieli",
+  "gameSpeed": "Pelin nopeus",
+  "normalSpeed": "Normaali",
+  "fastSpeed": "Nopea",
+  "veryFastSpeed": "Hyvin nopea",
+  "slowSpeed": "Hidas",
+  "territory": {
+    "village": {
+      "name": "Maalaiskylä",
+      "description": "Pieni maanviljelysyhteisö, josta kaikki alkaa."
+    },
+    "suburbs": {
+      "name": "Lähiö",
+      "description": "Rauhallinen asuinalue kaupungin laitamilla."
+    },
+    "urban_center": {
+      "name": "Kaupunkikeskus",
+      "description": "Vilkas kaupunki työmahdollisuuksineen ja kulttuurisena monimuotoisuutena."
+    },
+    "metropolis": {
+      "name": "Metropoli",
+      "description": "Valtava, kukoistava kaupunki, joka kattaa useita piirejä."
+    },
+    "border_town": {
+      "name": "Rajakaupunki",
+      "description": "Strateginen paikka turvapaikkaa ja uusia alkuja hakeville."
+    },
+    "coastal_port": {
+      "name": "Rannikkosatama",
+      "description": "Merellinen keskus kalastus- ja kauppamahdollisuuksineen."
+    },
+    "cave_network": {
+      "name": "Luolaverkosto",
+      "description": "Maanalaiset luolat, jotka tarjoavat suojaa ja turvaa."
+    },
+    "underground_city": {
+      "name": "Maanalainen kaupunki",
+      "description": "Piilotettu kaupunki maan pinnan alla edistyneillä tiloilla."
+    },
+    "mountain_settlement": {
+      "name": "Vuoristoasutus",
+      "description": "Korkealla sijaitseva yhteisö upeilla näkymillä ja puhtaalla ilmalla."
+    },
+    "desert_outpost": {
+      "name": "Aavikon tukikohta",
+      "description": "Aurinkoenergialla toimiva asutus ankarassa aavikkoympäristössä."
+    },
+    "arctic_base": {
+      "name": "Arktinen tukikohta",
+      "description": "Tutkimus- ja asuintilat jäätyneessä erämaassa."
+    },
+    "moon_colony": {
+      "name": "Kuusiirtokunta",
+      "description": "Ensimmäinen pysyvä ihmisasutus Kuussa."
+    },
+    "orbital_platform": {
+      "name": "Kiertorata-alusta",
+      "description": "Avaruudessa sijaitseva maata kiertävä asumusalue."
+    },
+    "space_station_alpha": {
+      "name": "Avaruusasema Alpha",
+      "description": "Edistynyt planeettojen välinen keskus syvän avaruuden tutkimiseen."
+    },
+    "interstellar_ark": {
+      "name": "Tähtienvälinen Arkki",
+      "description": "Sukupolvialus, joka matkustaa uuteen tähtijärjestelmään."
+    }
+  },
+  "auth": {
+    "welcomeBack": "Tervetuloa takaisin Komentaja",
+    "registerId": "Rekisteröi Tietokanta-ID",
+    "emailLabel": "Siirtokoodi (Sähköposti)",
+    "passwordLabel": "Pääsysalain (Salasana)",
+    "loginBtn": "Alusta Yhteys",
+    "registerBtn": "Rekisteröi Tunnukset",
+    "loading": "Muodostetaan Yhteyttä...",
+    "toggleRegister": "Tarvitsetko uuden tietokanta-ID:n? Rekisteröidy",
+    "toggleLogin": "Olemassa oleva Komentaja? Alusta Yhteys",
+    "configMissing": "Firebase-todennus ei ole määritetty. Aseta NEXT_PUBLIC_FIREBASE_API_KEY.",
+    "errors": {
+      "default": "Todennus epäonnistui.",
+      "invalidCredential": "Virheellinen todennustieto.",
+      "userNotFound": "Käyttäjää ei löytynyt sähköpostilla.",
+      "wrongPassword": "Väärä salasana.",
+      "emailInUse": "Tämä sähköpostiosoite on jo käytössä.",
+      "weakPassword": "Salasana on liian heikko."
+    }
+  },
+  "ui": {
+    "subtitle": "Luolista Avaruusasemiin",
+    "commander": "Komentaja {{name}}",
+    "save": "Tallenna",
+    "signInUp": "Kirjaudu / Rekisteröidy",
+    "totalImmigrants": "Avustetut Siirtolaiset Yhteensä",
+    "guideImmigrants": "Opasta Siirtolaisia",
+    "capacityUsage": "Kapasiteetin käyttö",
+    "eventLog": "Tapahtumaloki",
+    "awaiting": "Odotetaan lähetystä...",
+    "population": "Väkiluku",
+    "techTree": "Teknologiapuu",
+    "techTreePlaceholder": "Develop research nodes to unlock powerful modifiers.",
+    "techTreeComingSoon": "Tech tree coming soon!",
+    "research": "Tutki",
+    "unresearch": "Peruuta tutkimus",
+    "perSecond": "+{{amount}} / s",
+    "perClick": "+{{amount}} / klikkaus",
+    "statePolicies": "Valtion linjaukset",
+    "active": "Käytössä",
+    "inactive": "Ei käytössä",
+    "immigrationEffect": "Maahanmuutto {{amount}}",
+    "departuresEffect": "Poismuutto {{amount}}"
+  },
+  "policies": {
+    "openBorders": "Avoimet rajat",
+    "closedBorders": "Suljetut rajat",
+    "description": {
+      "openBorders": "Tulijoita on enemmän, mutta myös lähtijöitä hieman enemmän.",
+      "closedBorders": "Tulijoita on vähemmän, mutta lähtijöitä paljon vähemmän."
+    }
+  },
+  "admin": {
+    "title": "Admin - Tapahtumahallinta",
+    "back": "Takaisin peliin",
+    "policies": "Politiikat",
+    "id": "ID",
+    "titleCol": "Otsikko",
+    "type": "Tyyppi",
+    "territory": "Alue",
+    "population": "Väestö",
+    "probability": "Todennäköisyys",
+    "category": "Kategoria",
+    "threshold": "Kynnys",
+    "actions": "Toiminnot",
+    "newEvent": "Uusi tapahtuma",
+    "editEvent": "Muokkaa tapahtumaa",
+    "save": "Tallenna",
+    "cancel": "Peruuta",
+    "delete": "Poista",
+    "description": "Kuvaus",
+    "simulateHour": "Simuloi 1 tunti",
+    "simulated": "Simuloitu {{hours}} tunti(a)"
+  },
+  "auto": {
+    "test": {
+      "key": "auto.test.key"
+    }
+  }
+}
