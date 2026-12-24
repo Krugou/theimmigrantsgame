@@ -1,13 +1,15 @@
 # The Immigrants
 
+**Play it: https://krugou.github.io/theimmigrantsgame/**
+
 An advanced event-driven incremental game about population movement, territory expansion, and space colonization. Build from "Caves to Space Stations" in a cinematic, high-tech environment.
 
 ## 🧩 Monorepo Structure
 
 The project is an **npm workspace** with two packages:
 
-- `frontend/` – Next.js game client (git submodule, includes tests and configs)
-- `backend/` – Express API server for admin endpoints (git submodule)
+- `frontend/` – Next.js game client (includes tests and configs)
+- `backend/` – Express API server for admin endpoints
 
 Run commands from the repo root. The root `package.json` orchestrates both packages.
 

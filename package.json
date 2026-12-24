@@ -6,7 +6,7 @@
   "description": "",
   "repository": {
     "type": "git",
-    "url": "https://github.com/krugou/krugou.github.io.git"
+    "url": "https://github.com/Krugou/theimmigrantsgame.git"
   },
   "workspaces": [
     "frontend",

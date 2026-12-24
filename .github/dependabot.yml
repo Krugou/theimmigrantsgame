@@ -51,22 +51,3 @@ updates:
       actions:
         patterns:
           - '*'
-
-  # Submodule pointers for frontend/ and backend/ (separate repos)
-  - package-ecosystem: 'gitsubmodule'
-    directory: '/'
-    schedule:
-      interval: 'weekly'
-      day: 'monday'
-      time: '07:00'
-      timezone: 'UTC'
-    open-pull-requests-limit: 5
-    labels:
-      - 'dependencies'
-      - 'submodules'
-    commit-message:
-      prefix: 'chore(deps)'
-    reviewers:
-      - 'krugou'
-    assignees:
-      - 'krugou'

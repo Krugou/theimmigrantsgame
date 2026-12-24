@@ -9,7 +9,8 @@ self.addEventListener('activate', (event) => {
   self.clients && self.clients.claim && self.clients.claim();
 });
 const CACHE_NAME = 'immigrants-cache-v1';
-const URLS_TO_CACHE = ['/', '/index.html'];
+// Relative to the worker's own location, so it works under a sub-path too.
+const URLS_TO_CACHE = ['./'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(URLS_TO_CACHE)));

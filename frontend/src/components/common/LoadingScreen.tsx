@@ -1,5 +1,6 @@
 'use client';
 
+import { withBasePath } from '../../lib/basePath';
 import React, { useState, useEffect } from 'react';
 import Logo from './Logo';
 
@@ -77,7 +78,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onFinished }) => {
       <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: 'url("/cover.png")',
+          backgroundImage: `url("${withBasePath('/cover.png')}")`,
           filter: 'brightness(0.3) blur(4px)',
         }}
       />

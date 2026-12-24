@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import '../i18n';
 import { colors } from '../lib/colors';
+import { withBasePath } from '../lib/basePath';
 import { AuthProvider } from '../context/AuthContext';
 import { GameProvider } from '../context/GameContext';
 import PWARegister from '../components/PWARegister';
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title: 'The Immigrants - Space Colonization',
   description:
     'An advanced event-driven incremental game about population movement and territory expansion.',
-  manifest: '/manifest.json',
+  manifest: withBasePath('/manifest.json'),
 };
 
 // move themeColor to viewport to satisfy newer Next.js requirements

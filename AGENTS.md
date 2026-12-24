@@ -6,7 +6,7 @@
 
 ## Starting dev mode
 
-Run these from the repo root, `C:\Users\moxch\Documents\GitHub\krugou.github.io`.
+Run these from the repo root, `C:\Users\moxch\Documents\GitHub\theimmigrantsgame`.
 
 1. **First time only:** install dependencies.
 
