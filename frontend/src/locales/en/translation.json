@@ -110,6 +110,46 @@
     "interstellar_ark": {
       "name": "Interstellar Ark",
       "description": "A generational ship traveling to a new star system."
+    },
+    "exoplanet": {
+      "name": "New Eden",
+      "description": "The first planet under another sun to be called home."
+    },
+    "ringworld": {
+      "name": "Ringworld",
+      "description": "A ribbon of land and sea that circles a whole star."
+    },
+    "dyson_swarm": {
+      "name": "Dyson Swarm",
+      "description": "Billions of habitats bathing in the light of one star."
+    },
+    "nebula_cradle": {
+      "name": "Nebula Cradle",
+      "description": "Cities drifting among clouds where stars are born."
+    },
+    "pulsar_beacon": {
+      "name": "Pulsar Beacon",
+      "description": "A lighthouse for travellers, set by the beat of a dead star."
+    },
+    "wormhole_gate": {
+      "name": "Wormhole Gate",
+      "description": "A doorway that turns a lifetime of travel into one step."
+    },
+    "galactic_core": {
+      "name": "Galactic Core",
+      "description": "The crowded heart of the Milky Way, around a black hole."
+    },
+    "andromeda": {
+      "name": "Andromeda",
+      "description": "A second galaxy, and room for everyone in it."
+    },
+    "void_citadel": {
+      "name": "Void Citadel",
+      "description": "A fortress of light in the emptiness between galaxies."
+    },
+    "multiverse": {
+      "name": "The Multiverse",
+      "description": "Every world that could ever be, and a door to each of them."
     }
   },
   "auth": {
@@ -168,7 +208,12 @@
     "welcomeBack": "Welcome back! {{amount}} people arrived while you were away.",
     "musicOn": "Turn music on",
     "musicOff": "Turn music off",
-    "scene": "Your settlement, {{territory}}: {{population}} people"
+    "scene": "Your settlement, {{territory}}: {{population}} people",
+    "boost": "×{{amount}} clicks for {{seconds}} s",
+    "comet": "Catch the shooting star",
+    "cometBoost": "Star power!",
+    "world": "World {{number}}",
+    "stars": "Stars"
   },
   "policies": {
     "openBorders": "Open Borders",
@@ -249,6 +294,18 @@
     "spaceport": {
       "name": "Spaceport",
       "effect": "+1 billion people per click"
+    },
+    "warpCouriers": {
+      "name": "Warp Couriers",
+      "effect": "+20 trillion people per click"
+    },
+    "galacticNetwork": {
+      "name": "Galactic Network",
+      "effect": "+50% growth and gains"
+    },
+    "quantumWelcome": {
+      "name": "Quantum Welcome",
+      "effect": "+2 quintillion people per click"
     }
   },
   "settingsMenu": {
@@ -268,7 +325,7 @@
     "musicHint": "Music on or off",
     "resetTitle": "Start over",
     "reset": "Delete progress",
-    "resetConfirm": "This deletes every territory, upgrade and milestone. It can't be undone.",
+    "resetConfirm": "This deletes everything, also your stars and perks. It can't be undone.",
     "resetYes": "Delete and start over",
     "resetNo": "Keep playing"
   },
@@ -310,6 +367,18 @@
     "interstellar": {
       "name": "The Eternal Shore",
       "quote": "Earth was a cradle, but one cannot live in a cradle forever."
+    },
+    "new_suns": {
+      "name": "Under New Suns",
+      "quote": "We looked up one night and did not know a single star. We named them all by morning."
+    },
+    "beyond_distance": {
+      "name": "Beyond Distance",
+      "quote": "Far away is only a place without a door."
+    },
+    "every_world": {
+      "name": "Every World at Once",
+      "quote": "One village. One fire. Every possible sky."
     }
   },
   "profilePage": {
@@ -319,6 +388,63 @@
     "territories": "Territories opened",
     "playTime": "Time played",
     "milestones": "Milestones",
-    "noMilestones": "No milestones yet. The first one comes at 10 people."
+    "noMilestones": "No milestones yet. The first one comes at 10 people.",
+    "launches": "Arks launched"
+  },
+  "prestige": {
+    "title": "Ark launch",
+    "teaser": "At {{amount}} people you can launch an ark: start again on a new world with permanent bonuses.",
+    "ready": "Launch now for {{count}} ★",
+    "next": "Next star at {{amount}} people",
+    "open": "Prepare the launch",
+    "perks": "Star perks",
+    "spend": "{{count}} ★ to spend",
+    "bonus": "Every star you have ever earned gives +10% growth and clicks. Now: +{{percent}}%",
+    "confirmTitle": "Launch the ark?",
+    "confirmText": "Your people leave this world and settle a new one.",
+    "gain": "You gain",
+    "gainStars": "{{count}} ★ for permanent perks",
+    "gainBonus": "+{{percent}}% growth and clicks, forever",
+    "keep": "You keep",
+    "keepList": "Stars, perks, milestones and play time",
+    "lose": "You leave behind",
+    "loseList": "People, territories and upgrades",
+    "loseListKeep": "People and territories",
+    "launch": "Launch",
+    "notYet": "Not yet",
+    "leaving": "Leaving world {{number}}",
+    "arrived": "Welcome to world {{number}}",
+    "skip": "Skip",
+    "begin": "Begin",
+    "level": "Level {{level}} of {{max}}",
+    "maxed": "Complete",
+    "buy": "Buy for {{count}} ★",
+    "event": "Ark Landed"
+  },
+  "perks": {
+    "pioneerSpirit": {
+      "name": "Pioneer Spirit",
+      "effect": "+50% growth per level"
+    },
+    "strongGuides": {
+      "name": "Master Guides",
+      "effect": "+25% per click per level"
+    },
+    "volunteers": {
+      "name": "Volunteers",
+      "effect": "Clicks for you: one click every 10 s per level"
+    },
+    "foundingFamilies": {
+      "name": "Founding Families",
+      "effect": "Start each world with more people"
+    },
+    "stargazers": {
+      "name": "Stargazers",
+      "effect": "Shooting stars come more often and shine longer"
+    },
+    "archive": {
+      "name": "Living Archive",
+      "effect": "Keep all upgrades when you launch"
+    }
   }
 }

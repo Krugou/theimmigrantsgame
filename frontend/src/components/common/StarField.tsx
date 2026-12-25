@@ -31,7 +31,7 @@ const StarField: React.FC<StarFieldProps> = ({ population, territoryCount }) => 
       const stars: Star[] = [];
       for (let i = 0; i < starCount; i++) {
         // Hue shifts based on territory count (more territories = more blue/purple)
-        const baseHue = 200 + territoryCount * 8;
+        const baseHue = 200 + Math.min(60, territoryCount * 4);
         stars.push({
           x: Math.random() * width,
           y: Math.random() * height,

@@ -1,10 +1,13 @@
 import React from 'react';
 import {
+  Atom,
   Bus,
   Check,
   HandHeart,
   HeartPulse,
   Lock,
+  Network,
+  Zap,
   LucideIcon,
   Plane,
   Rocket,
@@ -25,6 +28,9 @@ const icons: Record<TechId, LucideIcon> = {
   [TechId.universalHealthcare]: HeartPulse,
   [TechId.charterFlights]: Plane,
   [TechId.spaceport]: Rocket,
+  [TechId.warpCouriers]: Zap,
+  [TechId.galacticNetwork]: Network,
+  [TechId.quantumWelcome]: Atom,
 };
 
 const upgrades: TechNode[] = Object.values(techCatalog).sort(

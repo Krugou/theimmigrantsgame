@@ -110,6 +110,46 @@
     "interstellar_ark": {
       "name": "Tähtienvälinen Arkki",
       "description": "Sukupolvialus, joka matkustaa uuteen tähtijärjestelmään."
+    },
+    "exoplanet": {
+      "name": "Uusi Eeden",
+      "description": "Ensimmäinen toisen auringon planeetta, jota kutsutaan kodiksi."
+    },
+    "ringworld": {
+      "name": "Kehämaailma",
+      "description": "Maan ja meren nauha, joka kiertää kokonaisen tähden."
+    },
+    "dyson_swarm": {
+      "name": "Dysonin parvi",
+      "description": "Miljardeja asumuksia yhden tähden valossa."
+    },
+    "nebula_cradle": {
+      "name": "Tähtisumun kehto",
+      "description": "Kaupunkeja, jotka leijuvat tähtien syntypilvissä."
+    },
+    "pulsar_beacon": {
+      "name": "Pulsarimajakka",
+      "description": "Matkaajien majakka, jonka tahdin lyö kuollut tähti."
+    },
+    "wormhole_gate": {
+      "name": "Madonreikäportti",
+      "description": "Ovi, joka tiivistää eliniän matkan yhteen askeleeseen."
+    },
+    "galactic_core": {
+      "name": "Galaksin ydin",
+      "description": "Linnunradan tiheä sydän mustan aukon ympärillä."
+    },
+    "andromeda": {
+      "name": "Andromeda",
+      "description": "Toinen galaksi, jossa on tilaa kaikille."
+    },
+    "void_citadel": {
+      "name": "Tyhjyyden linnake",
+      "description": "Valon linnake galaksien välisessä tyhjyydessä."
+    },
+    "multiverse": {
+      "name": "Multiversumi",
+      "description": "Jokainen mahdollinen maailma ja ovi niihin kaikkiin."
     }
   },
   "auth": {
@@ -168,7 +208,12 @@
     "welcomeBack": "Tervetuloa takaisin! Poissa ollessasi saapui {{amount}} ihmistä.",
     "musicOn": "Laita musiikki päälle",
     "musicOff": "Sammuta musiikki",
-    "scene": "Asutuksesi, {{territory}}: {{population}} asukasta"
+    "scene": "Asutuksesi, {{territory}}: {{population}} asukasta",
+    "boost": "×{{amount}} klikkaukset, {{seconds}} s",
+    "comet": "Nappaa tähdenlento",
+    "cometBoost": "Tähtivoimaa!",
+    "world": "Maailma {{number}}",
+    "stars": "Tähdet"
   },
   "policies": {
     "openBorders": "Avoimet rajat",
@@ -249,6 +294,18 @@
     "spaceport": {
       "name": "Avaruussatama",
       "effect": "+1 miljardi ihmistä / klikkaus"
+    },
+    "warpCouriers": {
+      "name": "Poimulähetit",
+      "effect": "+20 biljoonaa ihmistä / klikkaus"
+    },
+    "galacticNetwork": {
+      "name": "Galaktinen verkosto",
+      "effect": "+50 % kasvuun ja tulijoihin"
+    },
+    "quantumWelcome": {
+      "name": "Kvanttivastaanotto",
+      "effect": "+2 triljoonaa ihmistä / klikkaus"
     }
   },
   "settingsMenu": {
@@ -268,7 +325,7 @@
     "musicHint": "Musiikki päälle tai pois",
     "resetTitle": "Aloita alusta",
     "reset": "Poista eteneminen",
-    "resetConfirm": "Tämä poistaa kaikki alueet, parannukset ja virstanpylväät. Sitä ei voi perua.",
+    "resetConfirm": "Tämä poistaa kaiken, myös tähtesi ja etusi. Sitä ei voi perua.",
     "resetYes": "Poista ja aloita alusta",
     "resetNo": "Jatka peliä"
   },
@@ -310,6 +367,18 @@
     "interstellar": {
       "name": "Ikuinen ranta",
       "quote": "Maa oli kehto, mutta kehdossa ei voi elää ikuisesti."
+    },
+    "new_suns": {
+      "name": "Uusien aurinkojen alla",
+      "quote": "Eräänä yönä emme tunteneet taivaalta ainuttakaan tähteä. Aamuun mennessä olimme nimenneet ne kaikki."
+    },
+    "beyond_distance": {
+      "name": "Etäisyyden tuolla puolen",
+      "quote": "Kaukana on vain paikka, johon ei ole vielä ovea."
+    },
+    "every_world": {
+      "name": "Kaikki maailmat yhtä aikaa",
+      "quote": "Yksi kylä. Yksi tuli. Kaikki mahdolliset taivaat."
     }
   },
   "profilePage": {
@@ -319,6 +388,63 @@
     "territories": "Avatut alueet",
     "playTime": "Peliaika",
     "milestones": "Virstanpylväät",
-    "noMilestones": "Ei vielä virstanpylväitä. Ensimmäisen saat, kun asukkaita on 10."
+    "noMilestones": "Ei vielä virstanpylväitä. Ensimmäisen saat, kun asukkaita on 10.",
+    "launches": "Laukaistut arkit"
+  },
+  "prestige": {
+    "title": "Arkin laukaisu",
+    "teaser": "Kun asukkaita on {{amount}}, voit laukaista arkin: aloitat uudessa maailmassa pysyvien etujen kanssa.",
+    "ready": "Laukaise nyt: {{count}} ★",
+    "next": "Seuraava tähti, kun asukkaita on {{amount}}",
+    "open": "Valmistele laukaisu",
+    "perks": "Tähtiedut",
+    "spend": "{{count}} ★ käytettävissä",
+    "bonus": "Jokainen ansaitsemasi tähti antaa +10 % kasvua ja klikkausvoimaa. Nyt: +{{percent}} %",
+    "confirmTitle": "Laukaistaanko arkki?",
+    "confirmText": "Väkesi jättää tämän maailman ja asuttaa uuden.",
+    "gain": "Saat",
+    "gainStars": "{{count}} ★ pysyviin etuihin",
+    "gainBonus": "+{{percent}} % kasvua ja klikkausvoimaa pysyvästi",
+    "keep": "Säilytät",
+    "keepList": "Tähdet, edut, virstanpylväät ja peliajan",
+    "lose": "Jätät taakse",
+    "loseList": "Ihmiset, alueet ja parannukset",
+    "loseListKeep": "Ihmiset ja alueet",
+    "launch": "Laukaise",
+    "notYet": "En vielä",
+    "leaving": "Hyvästi, maailma {{number}}",
+    "arrived": "Tervetuloa maailmaan {{number}}",
+    "skip": "Ohita",
+    "begin": "Aloita",
+    "level": "Taso {{level}} / {{max}}",
+    "maxed": "Valmis",
+    "buy": "Osta: {{count}} ★",
+    "event": "Arkki laskeutui"
+  },
+  "perks": {
+    "pioneerSpirit": {
+      "name": "Pioneerihenki",
+      "effect": "+50 % kasvua / taso"
+    },
+    "strongGuides": {
+      "name": "Mestarioppaat",
+      "effect": "+25 % / klikkaus / taso"
+    },
+    "volunteers": {
+      "name": "Vapaaehtoiset",
+      "effect": "Klikkaa puolestasi: yksi klikkaus 10 s välein / taso"
+    },
+    "foundingFamilies": {
+      "name": "Perustajaperheet",
+      "effect": "Aloita jokainen maailma suuremmalla väellä"
+    },
+    "stargazers": {
+      "name": "Tähtienkatselijat",
+      "effect": "Tähdenlentoja useammin ja pidemmällä teholla"
+    },
+    "archive": {
+      "name": "Elävä arkisto",
+      "effect": "Säilytä kaikki parannukset laukaisussa"
+    }
   }
 }

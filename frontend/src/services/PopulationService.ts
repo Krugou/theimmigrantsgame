@@ -161,10 +161,23 @@ export class PopulationService {
     if (whole < 1_000_000) {
       return whole.toLocaleString(locale);
     }
+    if (whole >= 1e15) {
+      return PopulationService.formatHuge(whole, locale);
+    }
     return new Intl.NumberFormat(locale, {
       notation: 'compact',
       maximumFractionDigits: 2,
     }).format(whole);
+  }
+
+  /** `Intl` has no names above a trillion, so the largest numbers get their own. */
+  private static formatHuge(value: number, locale?: string): string {
+    const names = locale?.startsWith('fi')
+      ? [' biljardia', ' triljoonaa', ' triljardia', ' kvadriljoonaa']
+      : ['Qa', 'Qi', 'Sx', 'Sp'];
+    const step = Math.min(names.length - 1, Math.floor(Math.log10(value) / 3 + 1e-9) - 5);
+    const scaled = value / 10 ** (15 + step * 3);
+    return `${scaled.toLocaleString(locale, { maximumFractionDigits: 2 })}${names[step]}`;
   }
 
   /* ------------------------------------------------------------------ */

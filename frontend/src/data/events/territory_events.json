@@ -523,5 +523,325 @@
       "probability": 0.1,
       "category": "disaster"
     }
+  ],
+  "exoplanet": [
+    {
+      "id": "exoplanet_1",
+      "title": {
+        "en": "Second Sunrise",
+        "fi": "Toinen auringonnousu"
+      },
+      "description": {
+        "en": "Families arrive to watch two suns rise.",
+        "fi": "Perheet saapuvat katsomaan kahden auringon nousua."
+      },
+      "type": "immigration",
+      "populationChange": 1500,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "exoplanet_2",
+      "title": {
+        "en": "Alien Spores",
+        "fi": "Vieraat itiöt"
+      },
+      "description": {
+        "en": "Unknown pollen drives some settlers back to orbit.",
+        "fi": "Tuntematon siitepöly ajaa osan asukkaista takaisin kiertoradalle."
+      },
+      "type": "disaster",
+      "populationChange": -600,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "ringworld": [
+    {
+      "id": "ringworld_1",
+      "title": {
+        "en": "New Shoreline",
+        "fi": "Uusi rantaviiva"
+      },
+      "description": {
+        "en": "A million kilometres of coast open for settlers.",
+        "fi": "Miljoona kilometriä rannikkoa avataan asukkaille."
+      },
+      "type": "immigration",
+      "populationChange": 2000,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "ringworld_2",
+      "title": {
+        "en": "Rim Quake",
+        "fi": "Kehäjäristys"
+      },
+      "description": {
+        "en": "A wobble in the ring forces an evacuation.",
+        "fi": "Kehän huojunta pakottaa evakuointiin."
+      },
+      "type": "disaster",
+      "populationChange": -800,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "dysonSwarm": [
+    {
+      "id": "dyson_swarm_1",
+      "title": {
+        "en": "Endless Energy",
+        "fi": "Loputon energia"
+      },
+      "description": {
+        "en": "Free power draws whole civilizations.",
+        "fi": "Ilmainen energia houkuttelee kokonaisia sivilisaatioita."
+      },
+      "type": "opportunity",
+      "populationChange": 2500,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "dyson_swarm_2",
+      "title": {
+        "en": "Solar Flare",
+        "fi": "Auringonpurkaus"
+      },
+      "description": {
+        "en": "A flare scorches the inner habitats.",
+        "fi": "Purkaus kärventää sisimpiä asumuksia."
+      },
+      "type": "disaster",
+      "populationChange": -1000,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "nebula": [
+    {
+      "id": "nebula_cradle_1",
+      "title": {
+        "en": "Star Birth",
+        "fi": "Tähden synty"
+      },
+      "description": {
+        "en": "A new star lights up and crowds come to see it.",
+        "fi": "Uusi tähti syttyy, ja väki tulee katsomaan."
+      },
+      "type": "immigration",
+      "populationChange": 3000,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "nebula_cradle_2",
+      "title": {
+        "en": "Lost in the Mist",
+        "fi": "Eksyksissä sumussa"
+      },
+      "description": {
+        "en": "Ships lose their way in the glowing dust.",
+        "fi": "Alukset eksyvät hehkuvaan pölyyn."
+      },
+      "type": "emigration",
+      "populationChange": -1200,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "pulsar": [
+    {
+      "id": "pulsar_beacon_1",
+      "title": {
+        "en": "Guiding Light",
+        "fi": "Opastava valo"
+      },
+      "description": {
+        "en": "Lost fleets follow the beacon home.",
+        "fi": "Eksyneet laivastot seuraavat majakkaa kotiin."
+      },
+      "type": "immigration",
+      "populationChange": 3500,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "pulsar_beacon_2",
+      "title": {
+        "en": "Radiation Storm",
+        "fi": "Säteilymyrsky"
+      },
+      "description": {
+        "en": "The pulsar flares and the outer decks empty.",
+        "fi": "Pulsari leimahtaa, ja ulkokannet tyhjenevät."
+      },
+      "type": "disaster",
+      "populationChange": -1400,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "wormhole": [
+    {
+      "id": "wormhole_gate_1",
+      "title": {
+        "en": "Shortcut",
+        "fi": "Oikotie"
+      },
+      "description": {
+        "en": "Travellers from far galaxies step through.",
+        "fi": "Kaukaisten galaksien matkaajat astuvat läpi."
+      },
+      "type": "immigration",
+      "populationChange": 4000,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "wormhole_gate_2",
+      "title": {
+        "en": "Gate Collapse",
+        "fi": "Portti romahtaa"
+      },
+      "description": {
+        "en": "The gate shuts without warning.",
+        "fi": "Portti sulkeutuu varoittamatta."
+      },
+      "type": "disaster",
+      "populationChange": -1600,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "galacticCore": [
+    {
+      "id": "galactic_core_1",
+      "title": {
+        "en": "Core Festival",
+        "fi": "Ytimen juhlat"
+      },
+      "description": {
+        "en": "A thousand species celebrate together.",
+        "fi": "Tuhat lajia juhlii yhdessä."
+      },
+      "type": "opportunity",
+      "populationChange": 4500,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "galactic_core_2",
+      "title": {
+        "en": "Tidal Wave",
+        "fi": "Vuorovesiaalto"
+      },
+      "description": {
+        "en": "Gravity tears at the lowest orbits.",
+        "fi": "Painovoima repii alimpia ratoja."
+      },
+      "type": "disaster",
+      "populationChange": -1800,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "andromeda": [
+    {
+      "id": "andromeda_1",
+      "title": {
+        "en": "Galaxy Rush",
+        "fi": "Galaksiryntäys"
+      },
+      "description": {
+        "en": "Explorers claim worlds by the thousand.",
+        "fi": "Tutkijat asuttavat maailmoja tuhansittain."
+      },
+      "type": "immigration",
+      "populationChange": 5000,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "andromeda_2",
+      "title": {
+        "en": "Homesick",
+        "fi": "Koti-ikävä"
+      },
+      "description": {
+        "en": "Some settlers miss the old sky.",
+        "fi": "Osa asukkaista kaipaa vanhaa taivasta."
+      },
+      "type": "emigration",
+      "populationChange": -2000,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "voidCitadel": [
+    {
+      "id": "void_citadel_1",
+      "title": {
+        "en": "Lantern in the Dark",
+        "fi": "Lyhty pimeässä"
+      },
+      "description": {
+        "en": "Wanderers gather around the only light.",
+        "fi": "Vaeltajat kerääntyvät ainoan valon ympärille."
+      },
+      "type": "immigration",
+      "populationChange": 5500,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "void_citadel_2",
+      "title": {
+        "en": "The Long Silence",
+        "fi": "Pitkä hiljaisuus"
+      },
+      "description": {
+        "en": "Months without a signal wear people down.",
+        "fi": "Kuukaudet ilman viestejä uuvuttavat ihmisiä."
+      },
+      "type": "emigration",
+      "populationChange": -2200,
+      "probability": 0.12,
+      "category": "disaster"
+    }
+  ],
+  "multiverse": [
+    {
+      "id": "multiverse_1",
+      "title": {
+        "en": "Another You",
+        "fi": "Toinen sinä"
+      },
+      "description": {
+        "en": "People arrive who are already here.",
+        "fi": "Saapuu ihmisiä, jotka ovat jo täällä."
+      },
+      "type": "immigration",
+      "populationChange": 6000,
+      "probability": 0.4,
+      "category": "opportunity"
+    },
+    {
+      "id": "multiverse_2",
+      "title": {
+        "en": "Paradox",
+        "fi": "Paradoksi"
+      },
+      "description": {
+        "en": "Some people turn out never to have existed.",
+        "fi": "Osa ihmisistä ei olekaan ollut koskaan olemassa."
+      },
+      "type": "disaster",
+      "populationChange": -2400,
+      "probability": 0.12,
+      "category": "disaster"
+    }
   ]
 }

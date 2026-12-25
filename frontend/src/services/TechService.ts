@@ -55,6 +55,29 @@ export const techCatalog: Record<TechId, TechNode> = {
     clickBonus: 1_000_000_000,
     requiredPopulation: 60_000_000_000,
   },
+  [TechId.warpCouriers]: {
+    id: TechId.warpCouriers,
+    name: 'Warp Couriers',
+    description: 'Every click brings 20 trillion more people',
+    populationMultiplier: 1,
+    clickBonus: 2e13,
+    requiredPopulation: 1e15,
+  },
+  [TechId.galacticNetwork]: {
+    id: TechId.galacticNetwork,
+    name: 'Galactic Network',
+    description: 'Population gains and natural growth are 50% larger',
+    populationMultiplier: 1.5,
+    requiredPopulation: 1e17,
+  },
+  [TechId.quantumWelcome]: {
+    id: TechId.quantumWelcome,
+    name: 'Quantum Welcome',
+    description: 'Every click brings 2 quintillion more people',
+    populationMultiplier: 1,
+    clickBonus: 2e18,
+    requiredPopulation: 1e20,
+  },
 };
 
 /** Which events each technology affects. */
@@ -64,6 +87,9 @@ const appliesTo: Record<TechId, (event: GameEvent) => boolean> = {
   [TechId.settlerCaravans]: () => false,
   [TechId.charterFlights]: () => false,
   [TechId.spaceport]: () => false,
+  [TechId.warpCouriers]: () => false,
+  [TechId.quantumWelcome]: () => false,
+  [TechId.galacticNetwork]: (e) => e.populationChange > 0,
   [TechId.advancedAgriculture]: (e) => e.populationChange > 0,
   [TechId.efficientTransport]: (e) => e.type === EventType.immigration,
   [TechId.universalHealthcare]: (e) =>
@@ -90,9 +116,9 @@ export class TechService {
 
   /** Multiplier for natural growth between events. */
   static growthMultiplier(state: GameState): number {
-    return state.techs.includes(TechId.advancedAgriculture)
-      ? techCatalog[TechId.advancedAgriculture].populationMultiplier
-      : 1;
+    return [TechId.advancedAgriculture, TechId.galacticNetwork]
+      .filter((id) => state.techs.includes(id))
+      .reduce((m, id) => m * techCatalog[id].populationMultiplier, 1);
   }
 
   static toggleTech(state: GameState, id: TechId): GameState {

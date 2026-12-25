@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Clock, Earth, LucideIcon, Map, Star, Users } from 'lucide-react';
+import { ArrowLeft, Clock, Rocket, Earth, LucideIcon, Map, Star, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { useAuth } from '../../context/AuthContext';
@@ -68,6 +68,11 @@ const Profile = () => {
           icon={Map}
           label={t('profilePage.territories')}
           value={`${gameState.territories.length} / ${territoryOrder.length}`}
+        />
+        <Stat
+          icon={Rocket}
+          label={t('profilePage.launches')}
+          value={PopulationService.formatCompact(gameState.prestige.launches, language)}
         />
         <Stat icon={Clock} label={t('profilePage.playTime')} value={playTime} />
       </dl>

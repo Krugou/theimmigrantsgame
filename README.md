@@ -127,7 +127,11 @@ Upgrades are free, but each one needs a certain population first. They are defin
 
 ### Ages
 
-The scenery, the shade of blue and the music follow the age: dawn, city (from Urban Center), frontier (from Cave Network) and space (from Lunar Colony). See `frontend/src/models/ageConfig.ts`. The tunes are played live by `frontend/src/lib/musicEngine.ts` and the scenery is a three.js world built in `frontend/src/lib/world3d.ts`, so there are no audio or image files. M turns the music on or off.
+The scenery, the shade of blue and the music follow the age: dawn, city (from Urban Center), frontier (from Cave Network), space (from Lunar Colony), stars (from New Eden) and beyond (from Wormhole Gate). See `frontend/src/models/ageConfig.ts`. The tunes are played live by `frontend/src/lib/musicEngine.ts` and the scenery is a three.js world built in `frontend/src/lib/world3d.ts`, so there are no audio or image files. M turns the music on or off.
+
+### Prestige
+
+From 1 million people the player can launch an ark: the world starts over, and the launch earns stars. Every star ever earned adds 10% to growth and clicks for good, and stars buy permanent perks. Past 1 million people every tenfold is slower to reach (`ModifierService.distanceFactor`), so the later levels need stars. The rules are in `frontend/src/services/PrestigeService.ts`. Now and then a shooting star crosses the screen; catching it boosts clicks or brings a crowd.
 
 ### Events
 

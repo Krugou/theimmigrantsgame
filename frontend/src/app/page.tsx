@@ -19,6 +19,10 @@ import { useIsClient } from '../hooks/useIsClient';
 import AuthModal from '../components/AuthModal';
 import SettingsModal from '../components/SettingsModal';
 import ClickerPanel from '../components/ClickerPanel';
+import ArkDialog from '../components/ArkDialog';
+import ArkPanel from '../components/ArkPanel';
+import LaunchOverlay, { Launch } from '../components/LaunchOverlay';
+import ShootingStar from '../components/ShootingStar';
 import WorldScene from '../components/WorldScene';
 import JourneyTrack from '../components/JourneyTrack';
 import TerritoryCard, { LockedTerritoryCard } from '../components/TerritoryCard';
@@ -31,9 +35,9 @@ import EraOverlay from '../components/common/EraOverlay';
 import StarField from '../components/common/StarField';
 import { getNextUnlockConfig } from '../models/territoryConfig';
 import { getAge } from '../models/ageConfig';
-import { EventType, GameEvent } from '../models/types';
+import { EventType, GameEvent, PerkId } from '../models/types';
 import { PopulationService } from '../services/PopulationService';
-import { TechService } from '../services/TechService';
+import { PrestigeService } from '../services/PrestigeService';
 import { ModifierService } from '../services/ModifierService';
 import { eventText } from '../lib/eventText';
 
@@ -60,10 +64,19 @@ interface FloatingNumber {
 const Game = () => {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
-  const { gameState, manualImmigration, activeEra, completeEra, latestEvent, tickCount } =
-    useGame();
+  const {
+    gameState,
+    manualImmigration,
+    activeEra,
+    completeEra,
+    latestEvent,
+    tickCount,
+    launchArk,
+    catchComet,
+  } = useGame();
   const { user, signOut } = useAuth();
-  const [openDialog, setOpenDialog] = useState<'auth' | 'settings' | null>(null);
+  const [openDialog, setOpenDialog] = useState<'auth' | 'settings' | 'ark' | null>(null);
+  const [launch, setLaunch] = useState<Launch | null>(null);
   const [tab, setTab] = useState<Tab>('territories');
   const { isHighContrast, toggle: toggleContrast } = useHighContrast();
   const age = getAge(gameState.territories);
@@ -73,6 +86,7 @@ const Game = () => {
     toggleMute,
     playClick,
     playEraChime,
+    playLaunch,
     playMilestone,
     playDisaster,
     playImmigration,
@@ -81,12 +95,13 @@ const Game = () => {
 
   const { territories } = gameState;
   const totalPopulation = Math.floor(PopulationService.totalPopulation(territories));
-  const growthMultiplier = TechService.growthMultiplier(gameState);
+  const passiveGain = ModifierService.passiveGain(gameState, 1);
+  const starsReady = PrestigeService.starsFor(totalPopulation);
   const nextUnlock = getNextUnlockConfig(totalPopulation);
   const perClick = ModifierService.manualAmount(gameState);
   const perSecond = Math.min(
     Math.max(0, PopulationService.totalCapacity(territories) - totalPopulation),
-    PopulationService.naturalGrowth(territories, gameState.gameSpeed, growthMultiplier),
+    passiveGain * gameState.gameSpeed,
   );
   const settlingId = PopulationService.bestAvailableTerritory(territories).id;
   const hasUpgrade = availableUpgrades(gameState, totalPopulation).length > 0;
@@ -99,6 +114,32 @@ const Game = () => {
   const [floats, setFloats] = useState<FloatingNumber[]>([]);
   const [arrivals, setArrivals] = useState(0);
 
+  const showFloat = (x: number, y: number, text: string) => {
+    floatId.current += 1;
+    const float: FloatingNumber = { id: floatId.current, x, y, text };
+    setFloats((prev) => [...prev, float].slice(-MAX_FLOATS));
+  };
+
+  const catchStar = (point: { x: number; y: number }) => {
+    const isBoost = Math.random() < 0.6;
+    catchComet(isBoost ? 'boost' : 'crowd');
+    playEraChime();
+    showFloat(point.x, point.y, t('ui.cometBoost'));
+  };
+
+  const startLaunch = () => {
+    setOpenDialog(null);
+    // the overlay shows the world that is left, while the game already moves to the new one
+    setLaunch({
+      worldNumber: gameState.prestige.launches + 1,
+      population: totalPopulation,
+      age,
+      stars: starsReady,
+    });
+    launchArk();
+    playLaunch();
+  };
+
   const guide = (point: GuidePoint) => {
     manualImmigration();
     playClick();
@@ -108,14 +149,11 @@ const Game = () => {
       x: orb ? orb.left + orb.width / 2 : window.innerWidth / 2,
       y: orb ? orb.top + orb.height / 3 : window.innerHeight / 2,
     };
-    floatId.current += 1;
-    const float: FloatingNumber = {
-      id: floatId.current,
-      x: origin.x + (Math.random() - 0.5) * 50,
-      y: origin.y,
-      text: `+${PopulationService.formatRate(perClick, language)}`,
-    };
-    setFloats((prev) => [...prev, float].slice(-MAX_FLOATS));
+    showFloat(
+      origin.x + (Math.random() - 0.5) * 50,
+      origin.y,
+      `+${PopulationService.formatRate(perClick, language)}`,
+    );
   };
   const guideProps = useGuideAction(guide);
 
@@ -200,6 +238,23 @@ const Game = () => {
             completeEra();
             playEraChime();
           }}
+        />
+      )}
+
+      {launch && (
+        <LaunchOverlay
+          {...launch}
+          onFinished={() => {
+            setLaunch(null);
+            playEraChime();
+            setOpenDialog('ark'); // straight to spending the new stars
+          }}
+        />
+      )}
+      {!launch && !activeEra && !openDialog && (
+        <ShootingStar
+          level={PrestigeService.level(gameState, PerkId.stargazers)}
+          onCatch={catchStar}
         />
       )}
 
@@ -315,12 +370,13 @@ const Game = () => {
                 ? PopulationService.secondsUntil(
                     totalPopulation,
                     nextUnlock.threshold,
-                    growthMultiplier,
+                    passiveGain / PopulationService.naturalGrowth(territories, 1),
                   )
                 : 0
             }
             hudEffect={hudEffect}
             tickCount={tickCount}
+            boostSeconds={gameState.boostSeconds}
             orbRef={orbRef}
             guideProps={guideProps}
           />
@@ -332,7 +388,8 @@ const Game = () => {
               population={totalPopulation}
               age={age}
               arrivals={arrivals}
-              isPaused={activeEra !== null}
+              isPaused={activeEra !== null || launch !== null}
+              hasArk={starsReady > 0}
               label={t('ui.scene', {
                 territory: t(`territory.${territories[territories.length - 1].id}.name`),
                 population: compactPopulation,
@@ -363,6 +420,12 @@ const Game = () => {
           </div>
 
           <JourneyTrack unlockedIds={unlockedIds} />
+
+          <ArkPanel
+            gameState={gameState}
+            population={totalPopulation}
+            onOpen={() => setOpenDialog('ark')}
+          />
 
           <div
             className="panel grid grid-cols-3 gap-1 p-1 lg:hidden"
@@ -441,6 +504,14 @@ const Game = () => {
         </div>
       )}
 
+      {openDialog === 'ark' && (
+        <ArkDialog
+          population={totalPopulation}
+          onLaunch={startLaunch}
+          onBuy={playMilestone}
+          onClose={() => setOpenDialog(null)}
+        />
+      )}
       {openDialog === 'auth' && <AuthModal onClose={() => setOpenDialog(null)} />}
       {openDialog === 'settings' && (
         <SettingsModal

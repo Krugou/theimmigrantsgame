@@ -1,6 +1,7 @@
 import { createInitialGameState, GameState, Territory, TerritoryType } from '../models/types';
 import { PopulationService } from './PopulationService';
-import { TechService } from './TechService';
+import { ModifierService } from './ModifierService';
+import { PrestigeService } from './PrestigeService';
 
 /** Absences shorter than this are not worth reporting to the player. */
 const MIN_OFFLINE_SECONDS = 60;
@@ -41,6 +42,8 @@ export class SaveService {
       achievedMilestones: cleanMilestones(raw.achievedMilestones ?? [], territories),
       // policies are mutually exclusive; older saves could hold several
       policies: (raw.policies ?? []).slice(-1),
+      prestige: PrestigeService.clean(raw.prestige),
+      boostSeconds: 0,
       lastSave: now,
     };
 
@@ -50,11 +53,7 @@ export class SaveService {
     }
 
     const before = PopulationService.totalPopulation(state.territories);
-    const growth = PopulationService.naturalGrowth(
-      state.territories,
-      away * state.gameSpeed,
-      TechService.growthMultiplier(state),
-    );
+    const growth = ModifierService.passiveGain(state, away * state.gameSpeed);
     const grown = PopulationService.distributePopulation(state.territories, growth);
     return {
       state: { ...state, territories: grown },

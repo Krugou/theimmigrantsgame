@@ -11,7 +11,7 @@
     "start": "cross-env NODE_ENV=production tsx server.ts",
     "start:https": "cross-env NODE_ENV=production tsx server.ts --https",
     "type-check": "tsc --noEmit",
-    "lint": "eslint --ext .ts .",
+    "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
     "test": "vitest --config=vitest.config.ts --run"
   },

@@ -27,8 +27,7 @@ export const updateEventPool = (
   territoryData: Record<string, EventTemplate[]>,
   milestoneData: EventTemplate[],
 ) => {
-  // replace entire pool with provided data (discard any built-in templates)
-  Object.keys(territoryEvents).forEach((k) => delete territoryEvents[k]);
+  // Provided data wins; territories it doesn't know yet keep their built-in events
   Object.keys(territoryData).forEach((key) => {
     territoryEvents[key] = territoryData[key];
   });

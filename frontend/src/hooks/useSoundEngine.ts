@@ -81,6 +81,46 @@ export const useSoundEngine = () => {
   }, [isMuted, getCtx]);
 
   /** Subtle milestone tone — two-note arpeggio */
+  /** Engines: rumbling noise that opens up as the ark climbs, then a rising sweep. */
+  const playLaunch = useCallback(() => {
+    if (isMuted) {
+      return;
+    }
+    const ctx = getCtx();
+    const now = ctx.currentTime;
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = Math.random() * 2 - 1;
+    }
+    const rumble = ctx.createBufferSource();
+    rumble.buffer = buffer;
+    rumble.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(70, now);
+    filter.frequency.exponentialRampToValueAtTime(900, now + 5);
+    const volume = ctx.createGain();
+    volume.gain.setValueAtTime(0.001, now);
+    volume.gain.exponentialRampToValueAtTime(0.3, now + 1.5);
+    volume.gain.exponentialRampToValueAtTime(0.001, now + 6.5);
+    rumble.connect(filter).connect(volume).connect(ctx.destination);
+    rumble.start(now);
+    rumble.stop(now + 6.6);
+
+    const sweep = ctx.createOscillator();
+    const sweepVolume = ctx.createGain();
+    sweep.type = 'sine';
+    sweep.frequency.setValueAtTime(110, now + 4);
+    sweep.frequency.exponentialRampToValueAtTime(1318, now + 7.5);
+    sweepVolume.gain.setValueAtTime(0.001, now + 4);
+    sweepVolume.gain.exponentialRampToValueAtTime(0.09, now + 7);
+    sweepVolume.gain.exponentialRampToValueAtTime(0.001, now + 8.4);
+    sweep.connect(sweepVolume).connect(ctx.destination);
+    sweep.start(now + 4);
+    sweep.stop(now + 8.5);
+  }, [isMuted, getCtx]);
+
   const playMilestone = useCallback(() => {
     if (isMuted) {
       return;
@@ -141,6 +181,7 @@ export const useSoundEngine = () => {
     toggleMute,
     playClick,
     playEraChime,
+    playLaunch,
     playMilestone,
     playDisaster,
     playImmigration,

@@ -66,6 +66,24 @@ export const eraConfigs: EraConfig[] = [
     quote: 'Earth was a cradle, but one cannot live in a cradle forever.',
     triggerTerritoryId: 'interstellar_ark',
   },
+  {
+    id: 'new_suns',
+    name: 'Under New Suns',
+    quote: 'We looked up one night and did not know a single star. We named them all by morning.',
+    triggerTerritoryId: 'exoplanet',
+  },
+  {
+    id: 'beyond_distance',
+    name: 'Beyond Distance',
+    quote: 'Far away is only a place without a door.',
+    triggerTerritoryId: 'wormhole_gate',
+  },
+  {
+    id: 'every_world',
+    name: 'Every World at Once',
+    quote: 'One village. One fire. Every possible sky.',
+    triggerTerritoryId: 'multiverse',
+  },
 ];
 
 /**

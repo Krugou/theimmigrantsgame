@@ -21,6 +21,7 @@
   /* follows the age the player has reached, see [data-age] below */
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-star: #ffd873; /* prestige only: the one warm colour in a blue game */
   --font-display: var(--font-oxanium), 'Inter', sans-serif;
 }
 
@@ -40,6 +41,17 @@
   --accent: #7fa8ff;
   --accent-deep: #3040d0;
   --glow: 127 168 255;
+}
+
+:root[data-age='stars'] {
+  --accent: #6cc4ff;
+  --accent-deep: #1b58c9;
+  --glow: 108 196 255;
+}
+:root[data-age='beyond'] {
+  --accent: #7d97ff;
+  --accent-deep: #2f3fd0;
+  --glow: 125 151 255;
 }
 
 @layer base {
@@ -97,6 +109,103 @@
 }
 
 @layer components {
+  .btn-star {
+    background: var(--color-star);
+    color: #2a1c00;
+  }
+  .btn-star:hover:not(:disabled) {
+    background: #ffe49c;
+  }
+  .ark-ready {
+    border-color: rgb(255 216 115 / 0.55);
+    box-shadow: 0 0 28px rgb(255 216 115 / 0.14);
+  }
+
+  /* A bonus that flies across the sky; without motion it simply waits in place */
+  .guide-orb.is-boosted {
+    box-shadow:
+      0 0 0 4px var(--color-star),
+      0 0 70px rgb(255 216 115 / 0.55);
+  }
+  .shooting-star {
+    position: fixed;
+    left: 0;
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    cursor: pointer;
+    color: var(--color-star);
+    filter: drop-shadow(0 0 12px rgb(255 216 115 / 0.9));
+    touch-action: manipulation;
+    animation: star-flight 11s linear forwards;
+  }
+  .shooting-star::before {
+    content: '';
+    position: absolute;
+    right: 50%;
+    top: calc(50% - 2px);
+    width: 150px;
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, rgb(255 216 115 / 0.8));
+    transform: rotate(12deg);
+    transform-origin: right center;
+    pointer-events: none;
+  }
+  @keyframes star-flight {
+    from {
+      transform: translate(-80px, 0);
+    }
+    to {
+      transform: translate(calc(100vw + 160px), 20vh);
+    }
+  }
+
+  .launch-caption {
+    text-shadow: 0 2px 24px rgb(2 8 24 / 0.9);
+    animation: launch-caption 5s ease both;
+  }
+  @keyframes launch-caption {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    75% {
+      opacity: 1;
+    }
+  }
+  .launch-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: #dcebff;
+    animation: launch-flash 1.6s ease-out forwards;
+  }
+  @keyframes launch-flash {
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shooting-star {
+      left: calc(50% - 32px);
+      animation: star-wait 11s linear forwards !important;
+    }
+    .launch-flash {
+      display: none;
+    }
+  }
+  @keyframes star-wait {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+
   .cinematic-card {
     background-color: color-mix(in srgb, var(--color-cinematic-card), transparent 40%);
     backdrop-filter: blur(12px);

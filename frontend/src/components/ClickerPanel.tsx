@@ -3,6 +3,7 @@ import { Footprints } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import OdometerCounter from './common/OdometerCounter';
 import { TerritoryConfig } from '../models/territoryConfig';
+import { BOOST_MULTIPLIER } from '../services/ModifierService';
 import { PopulationService } from '../services/PopulationService';
 import { useGuideAction } from '../hooks/useGuideAction';
 
@@ -21,6 +22,8 @@ interface Props {
   secondsToUnlock: number;
   hudEffect: 'glitch' | 'glow' | null;
   tickCount: number;
+  /** Seconds left of a shooting star's boost. */
+  boostSeconds: number;
   orbRef: RefObject<HTMLButtonElement | null>;
   guideProps: ReturnType<typeof useGuideAction>;
 }
@@ -42,6 +45,7 @@ const ClickerPanel = ({
   secondsToUnlock,
   hudEffect,
   tickCount,
+  boostSeconds,
   orbRef,
   guideProps,
 }: Props) => {
@@ -102,7 +106,12 @@ const ClickerPanel = ({
             className="transition-[stroke-dashoffset] duration-300"
           />
         </svg>
-        <button ref={orbRef} type="button" className="guide-orb" {...guideProps}>
+        <button
+          ref={orbRef}
+          type="button"
+          className={`guide-orb ${boostSeconds > 0 ? 'is-boosted' : ''}`}
+          {...guideProps}
+        >
           <span className="pointer-events-none flex flex-col items-center gap-1 px-4">
             <Footprints size={44} strokeWidth={1.75} aria-hidden="true" />
             <span className="font-display text-xl font-bold leading-tight">
@@ -114,6 +123,12 @@ const ClickerPanel = ({
           </span>
         </button>
       </div>
+
+      {boostSeconds > 0 && (
+        <p className="m-0 mb-3 rounded-full bg-star px-3 py-1 text-sm font-bold text-[#2a1c00]">
+          {t('ui.boost', { amount: BOOST_MULTIPLIER, seconds: boostSeconds })}
+        </p>
+      )}
 
       {nextUnlock ? (
         <div className="w-full">

@@ -15,6 +15,8 @@ export interface WorldView {
   tallness: number;
   /** People walking at the same time without any clicks. */
   crowd: number;
+  /** An ark is ready to leave. */
+  hasArk: boolean;
 }
 
 interface Look {
@@ -25,6 +27,13 @@ interface Look {
   station: { scale: number; x: number; y: number } | null;
   planet: { radius: number; x: number; y: number; isMoon: boolean };
   ships: number;
+  /** Strength of the coloured clouds in the sky. */
+  nebula?: number;
+  isAlien?: boolean;
+  /** A ringworld arches over the horizon. */
+  hasArch?: boolean;
+  /** A black hole takes the place of the planet. */
+  hasBlackHole?: boolean;
 }
 
 const looks: Record<AgeId, Look> = {
@@ -64,7 +73,37 @@ const looks: Record<AgeId, Look> = {
     planet: { radius: 9, x: 20, y: 11, isMoon: false },
     ships: 5,
   },
+  stars: {
+    sky: ['#02051a', '#0a2360', '#2b7fd0'],
+    glow: '#8fe0ff',
+    ground: '#14304f',
+    mountains: '#24588a',
+    station: { scale: 0.9, x: -13, y: 15 },
+    planet: { radius: 7, x: 21, y: 13, isMoon: false },
+    ships: 6,
+    nebula: 0.55,
+    isAlien: true,
+    hasArch: true,
+  },
+  beyond: {
+    sky: ['#020210', '#0d0f45', '#3a3cc0'],
+    glow: '#8a7dff',
+    ground: '#171c4c',
+    mountains: '#2c3288',
+    station: { scale: 1, x: -11, y: 14 },
+    planet: { radius: 9, x: 9, y: 16, isMoon: false },
+    ships: 7,
+    nebula: 1,
+    hasBlackHole: true,
+  },
 };
+
+const firstWorldAges: AgeId[] = ['dawn', 'city', 'frontier'];
+
+/* Launch timeline in seconds; `LaunchOverlay` ends the flight at 7.6. */
+const IGNITION = 1.3;
+const WARP = 4.7;
+const ARK_HOME = new THREE.Vector3(-2.6, 0, -4.5);
 
 const MAX_WALKERS = 40;
 const WALK_START = -8.4;
@@ -152,21 +191,36 @@ const createSky = () =>
         top: { value: new THREE.Color() },
         middle: { value: new THREE.Color() },
         horizon: { value: new THREE.Color() },
+        nebula: { value: 0 },
+        time: { value: 0 },
       },
       vertexShader: /* glsl */ `
         varying float height;
+        varying vec3 direction;
         void main() {
-          height = normalize(position).y;
+          direction = normalize(position);
+          height = direction.y;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
       fragmentShader: /* glsl */ `
         uniform vec3 top;
         uniform vec3 middle;
         uniform vec3 horizon;
+        uniform float nebula;
+        uniform float time;
         varying float height;
+        varying vec3 direction;
+        ${NOISE_GLSL}
         void main() {
           vec3 color = mix(horizon, middle, smoothstep(0.0, 0.16, height));
           color = mix(color, top, smoothstep(0.12, 0.42, height));
+          if (nebula > 0.0) {
+            vec3 p = direction * 3.2 + vec3(time * 0.006, 0.0, 0.0);
+            float cloud = fbm(p + fbm(p * 1.7) * 1.4);
+            float wisp = smoothstep(0.42, 0.8, cloud) * smoothstep(0.02, 0.2, height);
+            vec3 tint = mix(vec3(0.1, 0.42, 1.0), vec3(0.62, 0.25, 0.95), fbm(p * 0.8 + 7.0) * 1.3);
+            color += tint * wisp * nebula * 0.75;
+          }
           gl_FragColor = vec4(color, 1.0);
           #include <colorspace_fragment>
         }`,
@@ -177,7 +231,7 @@ const createPlanet = () =>
   new THREE.Mesh(
     new THREE.SphereGeometry(1, 48, 32),
     new THREE.ShaderMaterial({
-      uniforms: { moon: { value: 0 } },
+      uniforms: { moon: { value: 0 }, alien: { value: 0 } },
       vertexShader: /* glsl */ `
         varying vec3 surface;
         varying vec3 viewNormal;
@@ -190,6 +244,7 @@ const createPlanet = () =>
         }`,
       fragmentShader: /* glsl */ `
         uniform float moon;
+        uniform float alien;
         varying vec3 surface;
         varying vec3 viewNormal;
         varying vec3 worldNormal;
@@ -199,6 +254,8 @@ const createPlanet = () =>
           float land = smoothstep(0.47, 0.52, fbm(surface * 2.2 + 4.0));
           float clouds = smoothstep(0.5, 0.68, fbm(surface * vec3(3.0, 6.0, 3.0) + 9.0));
           vec3 earth = mix(vec3(0.02, 0.13, 0.42), vec3(0.09, 0.27, 0.2), land);
+          vec3 eden = mix(vec3(0.03, 0.3, 0.42), vec3(0.42, 0.2, 0.55), land);
+          earth = mix(earth, eden, alien);
           earth = mix(earth, vec3(0.75, 0.87, 1.0), clouds * 0.75);
           float cities = land * step(0.8, noise(surface * 46.0)) * (1.0 - light);
           vec3 color = earth * (light * 1.5 + 0.03) + vec3(1.0, 0.68, 0.3) * cities * 0.8;
@@ -398,6 +455,233 @@ const createShip = (glow: THREE.Texture): THREE.Group => {
   return ship;
 };
 
+/** A ringworld: we stand on one side and see the rest of it rise over the horizon. */
+const createArch = (): THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial> => {
+  const arch = new THREE.Mesh(
+    new THREE.CylinderGeometry(36, 36, 5, 160, 1, true).rotateX(Math.PI / 2),
+    new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec2 place;
+        varying vec3 surface;
+        void main() {
+          place = uv;
+          surface = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec2 place;
+        varying vec3 surface;
+        ${NOISE_GLSL}
+        void main() {
+          float land = smoothstep(0.46, 0.52, fbm(surface * 0.28));
+          float clouds = smoothstep(0.5, 0.7, fbm(surface * 0.5 + 20.0));
+          vec3 color = mix(vec3(0.05, 0.24, 0.6), vec3(0.16, 0.42, 0.34), land);
+          color = mix(color, vec3(0.8, 0.9, 1.0), clouds * 0.7);
+          float day = 0.45 + 0.55 * smoothstep(-0.3, 0.6, sin(place.x * 25.1 + 1.0));
+          float wall = smoothstep(0.42, 0.47, abs(place.y - 0.5));
+          color = mix(color * day, vec3(0.55, 0.85, 1.0), wall);
+          gl_FragColor = vec4(color, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  arch.position.set(-4, -8, -52);
+  arch.rotation.y = 0.62;
+  return arch;
+};
+
+/** The black hole at the galactic core: a shadow, its light ring and the bent, glowing disc. */
+const createBlackHole = () => {
+  const hole = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { time: { value: 0 } },
+      vertexShader: /* glsl */ `
+        varying vec2 p;
+        void main() {
+          p = position.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform float time;
+        varying vec2 p;
+        ${NOISE_GLSL}
+        float streaks(vec2 q, float r) {
+          float turn = time * 0.5 / (0.3 + r);
+          vec2 spun = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * q / r;
+          return 0.45 + 0.9 * noise(vec3(spun * 2.5, r * 16.0));
+        }
+        void main() {
+          vec2 q = mat2(0.96, -0.28, 0.28, 0.96) * p;
+          float r = length(q);
+          float shadow = 1.0 - smoothstep(0.27, 0.285, r);
+          float ring = exp(-abs(r - 0.295) * 70.0) * 1.6;
+          // light from behind the hole, bent over and under it
+          float halo = smoothstep(0.28, 0.33, r) * (1.0 - smoothstep(0.36, 0.56, r)) * streaks(q, r);
+          // the near side of the disc passes in front of the shadow
+          vec2 flat_ = vec2(q.x, q.y * 8.0);
+          float d = length(flat_);
+          float disc = smoothstep(0.34, 0.42, d) * (1.0 - smoothstep(0.55, 0.98, d)) * streaks(flat_, d);
+          disc *= q.y > 0.0 ? 1.0 - shadow : 1.0;
+          float doppler = 1.0 - q.x * 0.6;
+          float light = (ring + halo * 0.8 + disc * 1.5) * doppler;
+          vec3 hot = mix(vec3(0.2, 0.35, 1.0), vec3(1.0, 0.74, 0.45), smoothstep(0.75, 0.3, min(r, d)));
+          gl_FragColor = vec4(hot * min(light, 1.25), clamp(shadow + light, 0.0, 1.0));
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  hole.renderOrder = 1;
+  return hole;
+};
+
+/** The ark: a tall ship that waits beside the settlement until the player leaves. */
+const createArk = (glow: THREE.Texture) => {
+  const ark = new THREE.Group();
+  const hull = mergeGeometries([
+    new THREE.CylinderGeometry(0.62, 0.78, 3.4, 12).translate(0, 2.5, 0),
+    new THREE.CylinderGeometry(0.04, 0.62, 1.8, 12).translate(0, 5.1, 0),
+    new THREE.CylinderGeometry(0.78, 0.5, 0.5, 12).translate(0, 0.55, 0),
+    ...[0, 1, 2, 3].flatMap((i) => [
+      new THREE.CylinderGeometry(0.2, 0.26, 2, 8)
+        .translate(0.98, 1.3, 0)
+        .rotateY((i * Math.PI) / 2 + 0.4),
+      new THREE.ConeGeometry(0.2, 0.6, 8).translate(0.98, 2.6, 0).rotateY((i * Math.PI) / 2 + 0.4),
+    ]),
+  ]);
+  const lights = mergeGeometries(
+    [1.6, 2.2, 2.8, 3.4, 4].map((y) =>
+      new THREE.CylinderGeometry(0.72 - y * 0.02, 0.74 - y * 0.02, 0.09, 12).translate(0, y, 0),
+    ),
+  );
+  const flame = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glow,
+      color: '#8fc8ff',
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
+  flame.position.y = -0.6;
+  const light = new THREE.PointLight('#8fc8ff', 0, 30);
+  light.position.y = -0.4;
+  ark.add(
+    new THREE.Mesh(
+      hull,
+      new THREE.MeshStandardMaterial({
+        color: '#dbe8ff',
+        metalness: 0.35,
+        roughness: 0.4,
+        flatShading: true,
+        fog: false,
+      }),
+    ),
+    new THREE.Mesh(lights, new THREE.MeshBasicMaterial({ color: '#ffd873', fog: false })),
+    flame,
+    light,
+  );
+  ark.position.copy(ARK_HOME);
+  return { ark, flame, light };
+};
+
+/** Exhaust that rolls outwards over the ground during lift-off. */
+const createSmoke = (glow: THREE.Texture) => {
+  const count = 220;
+  const seeds = new Float32Array(count * 3);
+  for (let i = 0; i < seeds.length; i++) {
+    seeds[i] = hash(i + 3000);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
+  const smoke = new THREE.Points(
+    geometry,
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { time: { value: 0 }, map: { value: glow } },
+      vertexShader: /* glsl */ `
+        uniform float time;
+        varying float fade;
+        void main() {
+          float age = time - position.x * 2.6;
+          float life = clamp(age / 2.8, 0.0, 1.0);
+          float angle = position.y * 6.2832;
+          float reach = (1.0 - pow(1.0 - life, 2.5)) * (2.0 + position.z * 6.0);
+          vec3 spot = vec3(cos(angle) * reach, 0.3 + life * (0.6 + position.z * 1.6), sin(angle) * reach * 0.6);
+          fade = age > 0.0 ? smoothstep(0.0, 0.1, life) * (1.0 - life) : 0.0;
+          vec4 view = modelViewMatrix * vec4(spot, 1.0);
+          gl_Position = projectionMatrix * view;
+          gl_PointSize = (700.0 + 1500.0 * life) / -view.z;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D map;
+        varying float fade;
+        void main() {
+          gl_FragColor = vec4(vec3(0.62, 0.78, 1.0), texture2D(map, gl_PointCoord).r * fade * 0.4);
+        }`,
+    }),
+  );
+  smoke.position.copy(ARK_HOME);
+  smoke.frustumCulled = false;
+  return smoke;
+};
+
+/** Stars that stretch into lines at light speed; lives in front of the camera. */
+const createWarp = () => {
+  const count = 900;
+  const positions = new Float32Array(count * 6);
+  const tails = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const angle = hash(i + 5000) * Math.PI * 2;
+    const radius = 1 + hash(i + 6000) * 22;
+    for (let end = 0; end < 2; end++) {
+      positions[i * 6 + end * 3] = Math.cos(angle) * radius;
+      positions[i * 6 + end * 3 + 1] = Math.sin(angle) * radius;
+      positions[i * 6 + end * 3 + 2] = hash(i + 7000) * 90;
+      tails[i * 2 + end] = end;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('tail', new THREE.BufferAttribute(tails, 1));
+  const warp = new THREE.LineSegments(
+    geometry,
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { time: { value: 0 } },
+      vertexShader: /* glsl */ `
+        uniform float time;
+        attribute float tail;
+        varying float shine;
+        varying float tone;
+        void main() {
+          float travelled = 14.0 * time + 18.0 * time * time;
+          float z = mod(position.z + travelled, 90.0) - 90.0;
+          float stretch = 0.3 + min(time, 2.5) * 9.0;
+          shine = (1.0 - tail) * smoothstep(-90.0, -50.0, z) * min(1.0, time * 2.0);
+          tone = fract(position.z * 0.7);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, z - tail * stretch, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        varying float shine;
+        varying float tone;
+        void main() {
+          gl_FragColor = vec4(mix(vec3(0.35, 0.65, 1.0), vec3(0.85, 0.93, 1.0), tone) * shine, 1.0);
+        }`,
+    }),
+  );
+  warp.frustumCulled = false;
+  warp.renderOrder = 10;
+  return warp;
+};
+
 /** From the cave mouth, past the city and up to the planet: the line that runs through the cover. */
 const streamPath = new THREE.CatmullRomCurve3([
   new THREE.Vector3(-15, -0.6, 4),
@@ -511,6 +795,11 @@ export class World3D {
   private station = createStation();
   private stream = createStream();
   private stars = createStars();
+  private arch = createArch();
+  private blackHole = createBlackHole();
+  private ark = createArk(this.glow);
+  private smoke: ReturnType<typeof createSmoke> | null = null;
+  private warp: ReturnType<typeof createWarp> | null = null;
   private cave = createCave(this.glow);
   private ground = createGround();
   private ranges = [createRange(1.3, 9, -46), createRange(4.1, 6.5, -34), createRange(7.7, 4, -25)];
@@ -528,7 +817,7 @@ export class World3D {
   /** Throws when the browser has no WebGL. */
   constructor(
     canvas: HTMLCanvasElement,
-    private options: { isStill: boolean; isCinematic: boolean },
+    private options: { isStill: boolean; isCinematic: boolean; isLaunch?: boolean },
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -570,6 +859,9 @@ export class World3D {
       this.stars,
       this.halo,
       this.planet,
+      this.arch,
+      this.blackHole,
+      this.ark.ark,
       this.station,
       ...this.ranges,
       this.ground,
@@ -580,11 +872,19 @@ export class World3D {
       ...Object.values(this.people),
     );
     this.scene.fog = new THREE.Fog('#000', 14, 75);
+    if (this.options.isLaunch) {
+      this.smoke = createSmoke(this.glow);
+      this.warp = createWarp();
+      this.warp.visible = false;
+      this.camera.add(this.warp);
+      this.scene.add(this.smoke, this.camera);
+    }
   }
 
   setView(view: WorldView): void {
     const previous = this.view;
     this.view = view;
+    this.ark.ark.visible = view.hasArk;
     if (previous?.age !== view.age) {
       this.applyLook(looks[view.age], view.age);
     }
@@ -633,6 +933,9 @@ export class World3D {
   render(seconds: number): void {
     this.elapsed += seconds;
     this.moveCamera(seconds);
+    this.moveArk();
+    this.sky.material.uniforms.time.value = this.elapsed;
+    this.blackHole.material.uniforms.time.value = this.elapsed;
     this.stream.time.value = this.elapsed;
     const ring = this.station.getObjectByName('ring');
     if (ring) {
@@ -687,11 +990,18 @@ export class World3D {
     this.ranges.forEach((range) =>
       (range.material as THREE.MeshStandardMaterial).color.set(look.mountains),
     );
-    (this.stars.material as THREE.PointsMaterial).opacity = age === 'space' ? 1 : 0.6;
+    (this.stars.material as THREE.PointsMaterial).opacity = firstWorldAges.includes(age) ? 0.6 : 1;
+    sky.nebula.value = look.nebula ?? 0;
+    this.arch.visible = Boolean(look.hasArch);
+    this.blackHole.visible = Boolean(look.hasBlackHole);
+    this.planet.visible = !look.hasBlackHole;
+    this.blackHole.position.set(look.planet.x, look.planet.y, -50);
+    this.blackHole.scale.setScalar(look.planet.radius * 1.9);
 
     this.planet.position.set(look.planet.x, look.planet.y, -50);
     this.planet.scale.setScalar(look.planet.radius);
     this.planet.material.uniforms.moon.value = look.planet.isMoon ? 1 : 0;
+    this.planet.material.uniforms.alien.value = look.isAlien ? 1 : 0;
 
     this.station.visible = look.station !== null;
     if (look.station) {
@@ -701,7 +1011,7 @@ export class World3D {
     }
 
     this.stream.mesh.visible = age !== 'dawn';
-    this.cave.visible = age !== 'space';
+    this.cave.visible = firstWorldAges.includes(age);
     this.ships.forEach((ship) => {
       this.scene.remove(ship);
       disposeTree(ship);
@@ -725,7 +1035,7 @@ export class World3D {
       const x = 4.2 + (hash(i + 1) - 0.5) * 2 * spread;
       const z = -4.5 - hash(i + 100) * (3 + spread);
       const roll = hash(i + 500);
-      if (age === 'space' && roll > 0.72) {
+      if (!firstWorldAges.includes(age) && roll > 0.72) {
         const radius = 0.7 + hash(i + 600) * 0.9;
         domes.push(
           new THREE.SphereGeometry(radius, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(
@@ -812,7 +1122,47 @@ export class World3D {
       CAMERA_HOME.y - this.look.y * 1.1 + push * 0.35,
       CAMERA_HOME.z + push,
     );
+    if (this.options.isLaunch) {
+      // look up after the ark, with a shake while the engines are close
+      const height = this.ark.ark.position.y;
+      const shake = this.elapsed > 0.5 ? 0.07 * Math.exp(-height * 0.08) : 0;
+      this.camera.position.x += (Math.random() - 0.5) * shake;
+      this.camera.position.y += (Math.random() - 0.5) * shake + height * 0.25;
+      this.camera.lookAt(-1.8, 3.4 + height * 0.92, -6);
+      return;
+    }
     this.camera.lookAt(CAMERA_TARGET);
+  }
+
+  /** Ignition, lift-off and the jump to light speed; outside a launch the ark just waits. */
+  private moveArk(): void {
+    const { ark, flame, light } = this.ark;
+    if (!this.options.isLaunch) {
+      flame.scale.setScalar(1.6 + Math.sin(this.elapsed * 2) * 0.15);
+      light.intensity = 3;
+      return;
+    }
+    const power = THREE.MathUtils.clamp(this.elapsed / IGNITION, 0, 1);
+    const flight = Math.max(0, this.elapsed - IGNITION);
+    ark.position.y = 1.1 * flight ** 2.5;
+    ark.position.x = ARK_HOME.x + (power < 1 ? (Math.random() - 0.5) * 0.04 : 0);
+    const flicker = 0.9 + Math.random() * 0.2;
+    flame.scale.set(3.4 * power * flicker, (4 + flight * 2.5) * power * flicker, 1);
+    flame.position.y = -0.4 - flight * 0.6;
+    light.intensity = 160 * power * flicker;
+    if (this.smoke) {
+      this.smoke.material.uniforms.time.value = this.elapsed - 0.3;
+    }
+    if (this.warp && this.elapsed > WARP && !this.warp.visible) {
+      this.scene.children.forEach((child) => {
+        child.visible = child === this.camera;
+      });
+      this.warp.visible = true;
+      this.scene.background = new THREE.Color('#01030d');
+    }
+    if (this.warp) {
+      this.warp.material.uniforms.time.value = Math.max(0, this.elapsed - WARP);
+    }
   }
 
   private moveShips(): void {

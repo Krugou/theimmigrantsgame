@@ -14,6 +14,16 @@ export enum TerritoryType {
   orbital = 'orbital',
   spaceStation = 'spaceStation',
   interstellar = 'interstellar',
+  exoplanet = 'exoplanet',
+  ringworld = 'ringworld',
+  dysonSwarm = 'dysonSwarm',
+  nebula = 'nebula',
+  pulsar = 'pulsar',
+  wormhole = 'wormhole',
+  galacticCore = 'galacticCore',
+  andromeda = 'andromeda',
+  voidCitadel = 'voidCitadel',
+  multiverse = 'multiverse',
 }
 
 export enum EventType {
@@ -65,6 +75,9 @@ export enum TechId {
   settlerCaravans = 'settlerCaravans',
   charterFlights = 'charterFlights',
   spaceport = 'spaceport',
+  warpCouriers = 'warpCouriers',
+  galacticNetwork = 'galacticNetwork',
+  quantumWelcome = 'quantumWelcome',
 }
 
 export interface TechNode {
@@ -89,6 +102,25 @@ export interface PolicyCard {
   emigrationMultiplier: number;
 }
 
+/** Permanent upgrades, bought with the stars that ark launches earn. */
+export enum PerkId {
+  pioneerSpirit = 'pioneerSpirit',
+  strongGuides = 'strongGuides',
+  volunteers = 'volunteers',
+  foundingFamilies = 'foundingFamilies',
+  stargazers = 'stargazers',
+  archive = 'archive',
+}
+
+export interface PrestigeState {
+  /** Stars left to spend. */
+  stars: number;
+  /** Every star ever earned; the permanent bonus depends on this one. */
+  totalStars: number;
+  launches: number;
+  perks: Partial<Record<PerkId, number>>;
+}
+
 export interface GameState {
   people: number;
   territories: Territory[];
@@ -103,6 +135,8 @@ export interface GameState {
   gameSpeed: number;
   policies: PolicyId[]; // active policy cards
   techs: TechId[]; // unlocked technologies
+  prestige: PrestigeState; // survives ark launches
+  boostSeconds: number; // time left of a shooting star's click boost
 }
 
 export const createInitialTerritory = (): Territory => ({
@@ -128,4 +162,6 @@ export const createInitialGameState = (): GameState => ({
   gameSpeed: 1.0,
   policies: [],
   techs: [],
+  prestige: { stars: 0, totalStars: 0, launches: 0, perks: {} },
+  boostSeconds: 0,
 });

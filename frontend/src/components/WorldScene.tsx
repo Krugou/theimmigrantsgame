@@ -11,6 +11,10 @@ interface WorldSceneProps {
   arrivals?: number;
   /** Full-screen age change: the camera flies in. */
   isCinematic?: boolean;
+  /** The ark lifts off and leaves this world. */
+  isLaunch?: boolean;
+  /** An ark stands ready beside the settlement. */
+  hasArk?: boolean;
   /** Stops drawing, for example while another scene covers this one. */
   isPaused?: boolean;
   /** Leave out when the scene is only decoration. */
@@ -19,7 +23,7 @@ interface WorldSceneProps {
 
 const MAX_BUILDINGS = 64;
 
-const createView = (population: number, age: AgeId): WorldView => {
+const createView = (population: number, age: AgeId): Omit<WorldView, 'hasArk'> => {
   const magnitude = Math.log10(Math.max(1, population));
   return {
     age,
@@ -35,6 +39,8 @@ const WorldScene: React.FC<WorldSceneProps> = ({
   age,
   arrivals = 0,
   isCinematic = false,
+  isLaunch = false,
+  hasArk = false,
   isPaused = false,
   label,
 }) => {
@@ -68,7 +74,7 @@ const WorldScene: React.FC<WorldSceneProps> = ({
       canvas.className = 'absolute inset-0 h-full w-full';
       let world: World3D;
       try {
-        world = new World3D(canvas, { isStill, isCinematic });
+        world = new World3D(canvas, { isStill, isCinematic, isLaunch });
       } catch {
         return; // no WebGL: the blue gradient behind the canvas stays
       }
@@ -143,13 +149,13 @@ const WorldScene: React.FC<WorldSceneProps> = ({
       isCancelled = true;
       cleanUp();
     };
-  }, [isCinematic]);
+  }, [isCinematic, isLaunch]);
 
   useEffect(() => {
     if (isReady) {
-      worldRef.current?.setView({ age, buildings, tallness, crowd });
+      worldRef.current?.setView({ age, buildings, tallness, crowd, hasArk: hasArk || isLaunch });
     }
-  }, [isReady, age, buildings, tallness, crowd]);
+  }, [isReady, age, buildings, tallness, crowd, hasArk, isLaunch]);
 
   useEffect(() => {
     if (arrivals > seenArrivals.current) {

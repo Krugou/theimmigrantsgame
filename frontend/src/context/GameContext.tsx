@@ -20,6 +20,7 @@ import {
   EventCategory,
   PolicyId,
   TechId,
+  PerkId,
 } from '../models/types';
 import { getAvailableConfigs } from '../models/territoryConfig';
 import {
@@ -33,6 +34,7 @@ import { PopulationService } from '../services/PopulationService';
 import { PolicyService } from '../services/PolicyService';
 import { ModifierService } from '../services/ModifierService';
 import { TechService } from '../services/TechService';
+import { PrestigeService } from '../services/PrestigeService';
 import { SaveService } from '../services/SaveService';
 import { territoryNames } from '../lib/territoryText';
 import { getAge } from '../models/ageConfig';
@@ -53,6 +55,9 @@ export interface SystemConfig {
   categories: MaybeLocalizedList;
 }
 
+/** What a shooting star brings: stronger clicks for a while, or a crowd at once. */
+export type CometReward = 'boost' | 'crowd';
+
 export interface ActiveEra {
   id: string;
   name: string;
@@ -64,6 +69,10 @@ interface GameContextType {
   manualImmigration: () => void;
   togglePolicy: (id: PolicyId) => void;
   toggleTech: (id: TechId) => void;
+  /** Prestige: leave for a new world and collect stars. */
+  launchArk: () => void;
+  buyPerk: (id: PerkId) => void;
+  catchComet: (reward: CometReward) => void;
   resetGame: () => void;
   saveLocation: SaveLocation;
   setSaveLocation: (location: SaveLocation) => void;
@@ -81,6 +90,10 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 // if we add cloud saving the same identifier would be handled by the server
 const STORAGE_KEY = 'immigrants_game_save';
 const CLOUD_SAVE_INTERVAL_MS = 60_000;
+const BOOST_SECONDS = 20;
+// a shooting star's crowd: this many clicks plus a share of the population
+const COMET_CLICKS = 25;
+const COMET_SHARE = 0.03;
 export const MANUAL_EVENT_PREFIX = 'manual_';
 export const OFFLINE_EVENT_PREFIX = 'offline_';
 export const UNLOCK_EVENT_PREFIX = 'unlock_';
@@ -147,6 +160,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       'orbital',
       'spaceStation',
       'interstellar',
+      'exoplanet',
+      'ringworld',
+      'dysonSwarm',
+      'nebula',
+      'pulsar',
+      'wormhole',
+      'galacticCore',
+      'andromeda',
+      'voidCitadel',
+      'multiverse',
       'milestone',
     ],
     eventTypes: ['immigration', 'emigration', 'disaster', 'opportunity', 'milestone'],
@@ -356,14 +379,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Helper functions used by both worker messages and inline intervals
   const runGameTick = useCallback(() => {
     setGameState((prev) => {
-      let newState = { ...prev, playTime: prev.playTime + prev.gameSpeed };
+      let newState = {
+        ...prev,
+        playTime: prev.playTime + prev.gameSpeed,
+        boostSeconds: Math.max(0, prev.boostSeconds - 1),
+      };
       newState.territories = PopulationService.distributePopulation(
         newState.territories,
-        PopulationService.naturalGrowth(
-          newState.territories,
-          newState.gameSpeed,
-          TechService.growthMultiplier(newState),
-        ),
+        ModifierService.passiveGain(newState, newState.gameSpeed),
       );
       const currentTotalPop = PopulationService.totalPopulation(newState.territories);
 
@@ -549,6 +572,43 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setGameState((prev) => TechService.toggleTech(prev, id));
   }, []);
 
+  const launchArk = useCallback(() => {
+    setActiveEra(null);
+    setGameState((prev) =>
+      PrestigeService.launch(prev, PopulationService.totalPopulation(prev.territories)),
+    );
+  }, []);
+
+  const buyPerk = useCallback((id: PerkId) => {
+    setGameState((prev) => PrestigeService.buyPerk(prev, id));
+  }, []);
+
+  const catchComet = useCallback(
+    (reward: CometReward) => {
+      setGameState((prev) => {
+        if (reward === 'boost') {
+          const level = PrestigeService.level(prev, PerkId.stargazers);
+          return { ...prev, boostSeconds: BOOST_SECONDS + level * 10 };
+        }
+        const population = PopulationService.totalPopulation(prev.territories);
+        return processEvent(prev, {
+          id: uniqueId('comet_'),
+          title: { en: 'Shooting Star', fi: 'Tähdenlento' },
+          description: {
+            en: 'A crowd followed the light to your settlement.',
+            fi: 'Väkijoukko seurasi valoa asutukseesi.',
+          },
+          type: EventType.opportunity,
+          populationChange:
+            ModifierService.manualAmount(prev) * COMET_CLICKS + population * COMET_SHARE,
+          timestamp: Date.now(),
+          category: EventCategory.opportunity,
+        });
+      });
+    },
+    [processEvent],
+  );
+
   const simulateTicks = useCallback(
     (count: number) => {
       // run both game and event ticks sequentially for deterministic testing
@@ -567,6 +627,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         manualImmigration,
         togglePolicy,
         toggleTech,
+        launchArk,
+        buyPerk,
+        catchComet,
         resetGame,
         saveLocation: cloudEnabled ? 'cloud' : 'local',
         setSaveLocation,
