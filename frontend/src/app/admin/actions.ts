@@ -1,5 +1,7 @@
 'use server';
 
+import type { Firestore } from 'firebase-admin/firestore';
+
 import { getAdminDb } from '../../lib/firebase-admin';
 import os from 'os';
 
@@ -100,7 +102,7 @@ const enrichEvent = (event: Record<string, unknown>) => {
 };
 
 const removeEventInternal = async (
-  db: FirebaseFirestore.Firestore,
+  db: Firestore,
   id: string,
   territoryType: string,
 ) => {

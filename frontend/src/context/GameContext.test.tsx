@@ -15,11 +15,11 @@ vi.mock('./AuthContext', () => ({
 
 // provide a minimal localStorage stub for node tests
 beforeAll(() => {
-  global.localStorage = {
+  vi.stubGlobal('localStorage', {
     getItem: vi.fn(),
     setItem: vi.fn(),
     removeItem: vi.fn(),
-  } as unknown as Storage;
+  });
 });
 
 describe('GameContext', () => {

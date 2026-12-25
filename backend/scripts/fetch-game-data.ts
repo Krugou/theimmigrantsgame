@@ -1,6 +1,7 @@
 /* eslint-disable */
 
-import admin from 'firebase-admin';
+import { cert, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -61,8 +62,8 @@ const writeJson = (targetPath: string, data: unknown): void => {
 
 const run = async (): Promise<void> => {
   const serviceAccount = loadServiceAccount();
-  admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  const db = admin.firestore();
+  initializeApp({ credential: cert(serviceAccount) });
+  const db = getFirestore();
 
   // Territory events
   const terrDoc = await db.collection('events').doc('territory_events').get();

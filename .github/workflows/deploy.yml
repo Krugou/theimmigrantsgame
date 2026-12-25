@@ -22,7 +22,7 @@ env:
   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: '341726953439'
   NEXT_PUBLIC_FIREBASE_APP_ID: '1:341726953439:web:33f0add1b7b56353904e6a'
   NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: 'G-KD65KP4YST'
-  NODE_VERSION: '22'
+  NODE_VERSION: '26'
 
 jobs:
   # ── Quality Gate ────────────────────────────────────────────────────────────

@@ -26,6 +26,13 @@ beforeAll(() => {
 });
 vi.mock('../../context/GameContext', () => ({ useGame: () => fakeContext }));
 
+// server actions would otherwise reach for real Firestore credentials
+vi.mock('./actions', () => ({
+  getEventsAction: vi.fn(async () => []),
+  saveEventAction: vi.fn(async () => ({ success: true })),
+  deleteEventAction: vi.fn(async () => ({ success: true })),
+}));
+
 import AdminPage from './page';
 
 describe('AdminPage', () => {

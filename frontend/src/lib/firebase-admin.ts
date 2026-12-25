@@ -1,15 +1,16 @@
-import admin from 'firebase-admin';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import fs from 'fs';
 import path from 'path';
 
-let db: admin.firestore.Firestore | null = null;
+let db: Firestore | null = null;
 
-export const getAdminDb = (): admin.firestore.Firestore => {
+export const getAdminDb = (): Firestore => {
   if (db) {
     return db;
   }
 
-  if (!admin.apps.length) {
+  if (!getApps().length) {
     let serviceAccount: Record<string, unknown> | null = null;
 
     // First try env var
@@ -35,19 +36,19 @@ export const getAdminDb = (): admin.firestore.Firestore => {
     }
 
     if (serviceAccount) {
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
+      initializeApp({
+        credential: cert(serviceAccount as ServiceAccount),
       });
     } else {
       const projectId =
         process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
         process.env.FIREBASE_PROJECT_ID ||
         'dummy-project-id';
-      admin.initializeApp({ projectId });
+      initializeApp({ projectId });
       console.warn('Firebase admin initialized without credentials (using projectId only)');
     }
   }
 
-  db = admin.firestore();
+  db = getFirestore();
   return db;
 };

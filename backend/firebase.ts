@@ -1,4 +1,5 @@
-import admin from 'firebase-admin';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -11,7 +12,7 @@ const SERVICE_ACCOUNT_PATH = path.join(
 );
 
 export const initFirebase = () => {
-  if (admin.apps.length) return;
+  if (getApps().length) return;
 
   // emulator override (does not require credentials)
   if (process.env.FIRESTORE_EMULATOR_HOST) {
@@ -19,7 +20,7 @@ export const initFirebase = () => {
       process.env.FIREBASE_PROJECT_ID ||
       process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
       'local-emulator';
-    admin.initializeApp({ projectId });
+    initializeApp({ projectId });
     logger.info(
       `Firebase admin initialized against emulator (${process.env.FIRESTORE_EMULATOR_HOST}) with projectId=${projectId}`,
     );
@@ -34,7 +35,7 @@ export const initFirebase = () => {
         string,
         unknown
       >;
-      admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+      initializeApp({ credential: cert(serviceAccount as ServiceAccount) });
       logger.info('Firebase admin initialized with local service account');
       return;
     } catch (e) {
@@ -65,21 +66,21 @@ export const initFirebase = () => {
   }
 
   if (serviceAccount) {
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+    initializeApp({ credential: cert(serviceAccount as ServiceAccount) });
     logger.info('Firebase admin initialized with service account from env');
   } else {
     const projectId =
       process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID;
     if (projectId) {
       try {
-        admin.initializeApp({ projectId });
+        initializeApp({ projectId });
         logger.warn(`Firebase admin initialized with projectId: ${projectId}`);
       } catch (err) {
         logger.error('Failed to initialize Firebase admin with projectId, credentials may be missing', err);
       }
     } else {
       try {
-        admin.initializeApp();
+        initializeApp();
         logger.warn('Firebase admin initialized with default credentials');
       } catch (err) {
         logger.error('Firebase admin default initialization failed, credentials unavailable', err);
@@ -91,7 +92,7 @@ export const initFirebase = () => {
 export const getDb = () => {
   initFirebase();
   try {
-    return admin.firestore();
+    return getFirestore();
   } catch (err) {
     console.warn('Firestore client creation failed, returning no-op stub', err);
     // stub that satisfies minimal interface used by routes
@@ -105,5 +106,3 @@ export const getDb = () => {
     } as any;
   }
 };
-
-export default admin;
