@@ -1,3 +1,24 @@
+# [1.8.0](https://github.com/Krugou/theimmigrantsgame/compare/v1.7.1...v1.8.0) (2026-12-25)
+
+### Bug Fixes
+
+- **deps:** apply the major updates from Dependabot [#8](https://github.com/Krugou/theimmigrantsgame/issues/8) and adapt to them ([af006be](https://github.com/Krugou/theimmigrantsgame/commit/af006be591c3620cd7b5442c759184304fbfacec))
+- keep other sites' caches when the service worker activates ([94e10b0](https://github.com/Krugou/theimmigrantsgame/commit/94e10b073f403934bab510fe82737e06e189ef06))
+- **logger:** remove duplicate logger declaration ([8e2e995](https://github.com/Krugou/theimmigrantsgame/commit/8e2e9950a1409b64abdc71419eb1fe9d805ab5fc))
+
+### Features
+
+- add Firebase configuration, enhance authentication error handling, and implement translation key reporting ([52dbfdb](https://github.com/Krugou/theimmigrantsgame/commit/52dbfdb1715a0f58e5afde301808935e0988a1f8))
+- add lint-staged configuration for automated linting and formatting ([fb17270](https://github.com/Krugou/theimmigrantsgame/commit/fb17270e3731518cb92ece66cf6b45b76ffc56f7))
+- add pre-commit hook for lint-staged integration ([4963269](https://github.com/Krugou/theimmigrantsgame/commit/4963269dc24577226b19d80d003cd7b496da20e5))
+- add prestige with ark launches, ten new levels and shooting stars ([be9b44d](https://github.com/Krugou/theimmigrantsgame/commit/be9b44da43de77199770fc6ce800442b7b0da0b6))
+- add workflows for i18n checks, linting, and Playwright testing ([6f4220c](https://github.com/Krugou/theimmigrantsgame/commit/6f4220cbe6e6eae2378f3c09273afc7916fc9304))
+- enhance translation handling and localize item support in forms ([3df3e1a](https://github.com/Krugou/theimmigrantsgame/commit/3df3e1acc82596ed6968afeae6929ce940764c3f))
+- fix progression and saves, add natural and offline growth ([029fa9f](https://github.com/Krugou/theimmigrantsgame/commit/029fa9f58681d1037408698fc32e8d3a6c780950))
+- merge the game into a single repository ([94b257b](https://github.com/Krugou/theimmigrantsgame/commit/94b257ba309c4a491f1e1bd8011fb7c7175b3ee2))
+- redesign the game as a clicker with a 3D world and music ([08b5a34](https://github.com/Krugou/theimmigrantsgame/commit/08b5a34e32ce4b3da1d1548cb2f7c141562d7c37))
+- update lint-staged configuration and simplify backend availability check ([5a40ac4](https://github.com/Krugou/theimmigrantsgame/commit/5a40ac41d7b207e0785e437d41828d3b311c5f62))
+
 ## [1.7.1](https://github.com/krugou/krugou.github.io/compare/v1.7.0...v1.7.1) (2026-03-05)
 
 ### Bug Fixes
