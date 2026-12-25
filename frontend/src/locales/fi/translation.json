@@ -1,38 +1,38 @@
 {
-  "profile": "TODO: Translate - Profile",
-  "signOut": "TODO: Translate - Sign Out",
-  "saveToCloud": "TODO: Translate - Save to Cloud",
-  "loadFromCloud": "TODO: Translate - Load from Cloud",
-  "localSave": "TODO: Translate - Local Save",
-  "cloudSave": "TODO: Translate - Cloud Save",
-  "chooseSaveMethod": "TODO: Translate - Choose where to save your game:",
-  "cloudSaveDescription": "TODO: Translate - Your game will be saved to your account and accessible from any device.",
-  "localSaveDescription": "TODO: Translate - Your game will be saved only on this device.",
-  "confirm": "TODO: Translate - Confirm",
-  "cancel": "TODO: Translate - Cancel",
-  "error": "TODO: Translate - Error",
-  "success": "TODO: Translate - Success",
-  "gameSaved": "TODO: Translate - Game saved successfully!",
-  "gameLoaded": "TODO: Translate - Game loaded successfully!",
-  "saveError": "TODO: Translate - Failed to save game.",
-  "loadError": "TODO: Translate - Failed to load game.",
-  "profileSettings": "TODO: Translate - Profile & Settings",
-  "email": "TODO: Translate - Email",
-  "uid": "TODO: Translate - User ID",
-  "storage": "TODO: Translate - Storage",
-  "storageChoice": "TODO: Translate - Storage Choice",
-  "changeSaveMethod": "TODO: Translate - Change Save Method",
-  "cloud": "TODO: Translate - Cloud",
-  "local": "TODO: Translate - Local",
-  "notSignedIn": "TODO: Translate - Not signed in",
-  "signIn": "TODO: Translate - Sign In",
-  "signUp": "TODO: Translate - Sign Up",
-  "deleteAccount": "TODO: Translate - Delete Account",
-  "deleteAccountConfirm": "TODO: Translate - Are you sure you want to delete your account? This cannot be undone.",
-  "accountDeleted": "TODO: Translate - Account deleted successfully.",
-  "accountDeleteError": "TODO: Translate - Failed to delete account.",
-  "profileUpdated": "TODO: Translate - Profile updated successfully.",
-  "profileUpdateError": "TODO: Translate - Failed to update profile.",
+  "profile": "Profiili",
+  "signOut": "Kirjaudu ulos",
+  "saveToCloud": "Tallenna pilveen",
+  "loadFromCloud": "Lataa pilvestä",
+  "localSave": "Paikallinen tallennus",
+  "cloudSave": "Pilvitallennus",
+  "chooseSaveMethod": "Valitse, mihin peli tallennetaan:",
+  "cloudSaveDescription": "Peli tallennetaan tilillesi, ja voit jatkaa sitä millä tahansa laitteella.",
+  "localSaveDescription": "Peli tallennetaan vain tälle laitteelle.",
+  "confirm": "Vahvista",
+  "cancel": "Peruuta",
+  "error": "Virhe",
+  "success": "Onnistui",
+  "gameSaved": "Peli tallennettu.",
+  "gameLoaded": "Peli ladattu.",
+  "saveError": "Tallennus epäonnistui. Yritä uudelleen.",
+  "loadError": "Lataus epäonnistui.",
+  "profileSettings": "Profiili ja asetukset",
+  "email": "Sähköposti",
+  "uid": "Käyttäjätunnus",
+  "storage": "Tallennus",
+  "storageChoice": "Tallennuspaikka",
+  "changeSaveMethod": "Vaihda tallennustapaa",
+  "cloud": "Pilvi",
+  "local": "Paikallinen",
+  "notSignedIn": "Et ole kirjautunut",
+  "signIn": "Kirjaudu",
+  "signUp": "Rekisteröidy",
+  "deleteAccount": "Poista tili",
+  "deleteAccountConfirm": "Haluatko varmasti poistaa tilisi? Tätä ei voi perua.",
+  "accountDeleted": "Tili poistettu.",
+  "accountDeleteError": "Tilin poistaminen epäonnistui.",
+  "profileUpdated": "Profiili päivitetty.",
+  "profileUpdateError": "Profiilin päivitys epäonnistui.",
   "appTitle": "Siirtolaiset",
   "territories": "Alueet",
   "totalPopulation": "Yhteensä: {{population}}",
@@ -41,7 +41,7 @@
   "tech.efficientTransport": "Tehokas kuljetus",
   "tech.universalHealthcare": "Yleinen terveydenhuolto",
   "locked": "LUKITTU",
-  "nextUnlock": "Seuraava avaus: {{territory}} {{threshold}} ihmisellä",
+  "nextUnlock": "Seuraavaksi: {{territory}}, {{threshold}} asukasta",
   "allTerritoriesUnlocked": "Kaikki alueet avattu!",
   "settings": "Asetukset",
   "language": "Kieli",
@@ -113,55 +113,75 @@
     }
   },
   "auth": {
-    "welcomeBack": "Tervetuloa takaisin Komentaja",
-    "registerId": "Rekisteröi Tietokanta-ID",
-    "emailLabel": "Siirtokoodi (Sähköposti)",
-    "passwordLabel": "Pääsysalain (Salasana)",
-    "loginBtn": "Alusta Yhteys",
-    "registerBtn": "Rekisteröi Tunnukset",
-    "loading": "Muodostetaan Yhteyttä...",
-    "toggleRegister": "Tarvitsetko uuden tietokanta-ID:n? Rekisteröidy",
-    "toggleLogin": "Olemassa oleva Komentaja? Alusta Yhteys",
+    "welcomeBack": "Kirjaudu sisään",
+    "registerId": "Luo tili",
+    "emailLabel": "Sähköposti",
+    "passwordLabel": "Salasana",
+    "loginBtn": "Kirjaudu",
+    "registerBtn": "Luo tili",
+    "loading": "Hetkinen…",
+    "toggleRegister": "Uusi pelaaja? Luo tili",
+    "toggleLogin": "Onko sinulla jo tili? Kirjaudu",
     "configMissing": "Firebase-todennus ei ole määritetty. Aseta NEXT_PUBLIC_FIREBASE_API_KEY.",
     "errors": {
-      "default": "Todennus epäonnistui.",
-      "invalidCredential": "Virheellinen todennustieto.",
-      "userNotFound": "Käyttäjää ei löytynyt sähköpostilla.",
-      "wrongPassword": "Väärä salasana.",
-      "emailInUse": "Tämä sähköpostiosoite on jo käytössä.",
-      "weakPassword": "Salasana on liian heikko."
+      "default": "Kirjautuminen epäonnistui. Yritä uudelleen.",
+      "invalidCredential": "Sähköposti tai salasana on väärä.",
+      "userNotFound": "Sähköpostilla ei löydy tiliä.",
+      "wrongPassword": "Salasana on väärä.",
+      "emailInUse": "Sähköpostilla on jo tili.",
+      "weakPassword": "Käytä vähintään 6 merkin salasanaa."
     }
   },
   "ui": {
-    "subtitle": "Luolista Avaruusasemiin",
-    "commander": "Komentaja {{name}}",
-    "save": "Tallenna",
-    "signInUp": "Kirjaudu / Rekisteröidy",
-    "totalImmigrants": "Avustetut Siirtolaiset Yhteensä",
-    "guideImmigrants": "Opasta Siirtolaisia",
-    "capacityUsage": "Kapasiteetin käyttö",
+    "subtitle": "Luolista avaruusasemille",
+    "signInUp": "Kirjaudu",
+    "totalImmigrants": "Tulijoita yhteensä",
+    "guideImmigrants": "Opasta perille",
+    "capacityUsage": "Tilaa käytetty",
     "eventLog": "Tapahtumaloki",
-    "awaiting": "Odotetaan lähetystä...",
+    "awaiting": "Vielä ei ole tapahtunut mitään. Uutiset näkyvät täällä.",
     "population": "Väkiluku",
     "techTree": "Teknologiapuu",
-    "techTreePlaceholder": "Develop research nodes to unlock powerful modifiers.",
-    "techTreeComingSoon": "Tech tree coming soon!",
+    "techTreePlaceholder": "Kehitä tutkimusta ja avaa tehokkaita etuja.",
+    "techTreeComingSoon": "Teknologiapuu tulossa pian!",
     "research": "Tutki",
     "unresearch": "Peruuta tutkimus",
-    "perSecond": "+{{amount}} / s",
+    "perSecond": "+{{amount}} sekunnissa",
     "perClick": "+{{amount}} / klikkaus",
-    "statePolicies": "Valtion linjaukset",
-    "active": "Käytössä",
-    "inactive": "Ei käytössä",
-    "immigrationEffect": "Maahanmuutto {{amount}}",
-    "departuresEffect": "Poismuutto {{amount}}"
+    "statePolicies": "Rajapolitiikka",
+    "immigrationEffect": "Tulijat {{amount}}",
+    "departuresEffect": "Lähtijät {{amount}}",
+    "close": "Sulje",
+    "full": "Täynnä",
+    "settlingHere": "Tänne muutetaan nyt",
+    "opensAt": "Avautuu, kun asukkaita on {{amount}}",
+    "journey": "Matka tähtiin",
+    "people": "asukasta",
+    "holdHint": "Klikkaa nopeasti tai pidä pohjassa",
+    "readyIn": "Noin {{time}} ilman klikkauksia",
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} t",
+    "councilTab": "Parannukset",
+    "logTab": "Loki",
+    "sections": "Pelin osiot",
+    "welcomeBack": "Tervetuloa takaisin! Poissa ollessasi saapui {{amount}} ihmistä.",
+    "musicOn": "Laita musiikki päälle",
+    "musicOff": "Sammuta musiikki",
+    "scene": "Asutuksesi, {{territory}}: {{population}} asukasta"
   },
   "policies": {
     "openBorders": "Avoimet rajat",
     "closedBorders": "Suljetut rajat",
     "description": {
       "openBorders": "Tulijoita on enemmän, mutta myös lähtijöitä hieman enemmän.",
-      "closedBorders": "Tulijoita on vähemmän, mutta lähtijöitä paljon vähemmän."
+      "closedBorders": "Tulijoita on vähemmän, mutta lähtijöitä paljon vähemmän.",
+      "none": "Tulijoiden ja lähtijöiden määrät pysyvät ennallaan."
+    },
+    "short": {
+      "openBorders": "Avoin",
+      "none": "Tasainen",
+      "closedBorders": "Suljettu"
     }
   },
   "admin": {
@@ -190,5 +210,115 @@
     "test": {
       "key": "auto.test.key"
     }
+  },
+  "log": {
+    "all": "Kaikki",
+    "good": "Hyvät",
+    "bad": "Huonot",
+    "milestone": "Virstanpylväät",
+    "noMatches": "Ei vielä tällaisia tapahtumia."
+  },
+  "upgrades": {
+    "title": "Parannukset",
+    "take": "Ota",
+    "owned": "Hankitut parannukset",
+    "welcomeCommittee": {
+      "name": "Vastaanottokomitea",
+      "effect": "+2 ihmistä / klikkaus"
+    },
+    "advancedAgriculture": {
+      "name": "Edistynyt maatalous",
+      "effect": "+10 % kasvuun ja tulijoihin"
+    },
+    "settlerCaravans": {
+      "name": "Siirtolaiskaravaanit",
+      "effect": "+20 ihmistä / klikkaus"
+    },
+    "efficientTransport": {
+      "name": "Tehokas liikenne",
+      "effect": "+15 % tulijoita"
+    },
+    "universalHealthcare": {
+      "name": "Yleinen terveydenhuolto",
+      "effect": "20 % pienemmät menetykset katastrofeissa"
+    },
+    "charterFlights": {
+      "name": "Tilauslennot",
+      "effect": "+5 000 ihmistä / klikkaus"
+    },
+    "spaceport": {
+      "name": "Avaruussatama",
+      "effect": "+1 miljardi ihmistä / klikkaus"
+    }
+  },
+  "settingsMenu": {
+    "music": "Musiikki",
+    "sounds": "Ääniefektit",
+    "contrast": "Suuri kontrasti",
+    "saveTitle": "Tallennuspaikka",
+    "local": "Tämä laite",
+    "localHint": "Tallentuu tähän selaimeen.",
+    "cloud": "Oma tili",
+    "cloudHint": "Jatka millä tahansa laitteella.",
+    "cloudSignIn": "Kirjaudu, niin voit jatkaa millä tahansa laitteella.",
+    "saveNow": "Tallenna nyt",
+    "shortcuts": "Pikanäppäimet",
+    "spaceKey": "Välilyönti",
+    "spaceHint": "Opasta ihmisiä perille",
+    "musicHint": "Musiikki päälle tai pois",
+    "resetTitle": "Aloita alusta",
+    "reset": "Poista eteneminen",
+    "resetConfirm": "Tämä poistaa kaikki alueet, parannukset ja virstanpylväät. Sitä ei voi perua.",
+    "resetYes": "Poista ja aloita alusta",
+    "resetNo": "Jatka peliä"
+  },
+  "eras": {
+    "newAge": "Uusi aika alkaa",
+    "continue": "Jatka",
+    "suburban_sprawl": {
+      "name": "Lähiöiden aika",
+      "quote": "Luolista omakotitaloihin: ensimmäiset asuinalueet juurtuvat avoimen taivaan alle."
+    },
+    "urban_rise": {
+      "name": "Kaupunkien nousu",
+      "quote": "Teräs ja lasi lävistävät pilvet. Kaupunkien aika on alkanut."
+    },
+    "great_metropolis": {
+      "name": "Suuri metropoli",
+      "quote": "Miljoonat hengittävät samaan tahtiin. Yksi sydämenlyönti kaikuu yli kaupungin."
+    },
+    "cave_exit": {
+      "name": "Syvyyksien tuolla puolen",
+      "quote": "Vietimme ikuisuuden pimeässä. Tänään tähdet eivät ole enää taru."
+    },
+    "across_the_seas": {
+      "name": "Yli merten",
+      "quote": "Horisontti ei ole reuna vaan kutsu."
+    },
+    "mountain_frontier": {
+      "name": "Vuorten rajaseutu",
+      "quote": "Missä ilma ohenee, tahtomme vain vahvistuu."
+    },
+    "lunar_footprint": {
+      "name": "Jalanjälki Kuussa",
+      "quote": "Pieni askel siirtolaiselle, suuri harppaus sivilisaatiolle."
+    },
+    "orbit_achieved": {
+      "name": "Kiertoradalla",
+      "quote": "Painovoima on vain ehdotus, josta olemme oppineet kohteliaasti kieltäytymään."
+    },
+    "interstellar": {
+      "name": "Ikuinen ranta",
+      "quote": "Maa oli kehto, mutta kehdossa ei voi elää ikuisesti."
+    }
+  },
+  "profilePage": {
+    "back": "Takaisin peliin",
+    "title": "Edistymisesi",
+    "population": "Asukkaita nyt",
+    "territories": "Avatut alueet",
+    "playTime": "Peliaika",
+    "milestones": "Virstanpylväät",
+    "noMilestones": "Ei vielä virstanpylväitä. Ensimmäisen saat, kun asukkaita on 10."
   }
 }

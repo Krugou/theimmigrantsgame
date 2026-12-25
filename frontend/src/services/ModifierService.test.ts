@@ -1,6 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ModifierService } from './ModifierService';
-import { EventType, TerritoryType, GameEvent, Territory, EventCategory, GameState } from '../models/types';
+import {
+  EventType,
+  TerritoryType,
+  GameEvent,
+  Territory,
+  EventCategory,
+  GameState,
+} from '../models/types';
 import { PolicyService } from './PolicyService';
 import { TechService } from './TechService';
 

@@ -12,7 +12,7 @@ test.describe('Functional Tests', () => {
     } catch {}
 
     // wait until the app is fully rendered so interactions will work
-    await page.waitForSelector('text=appTitle', { timeout: 60000 });
+    await page.locator('.guide-orb').waitFor({ timeout: 60000 });
     await page.waitForLoadState('networkidle').catch(() => {});
     // remove the Next.js devtools badge if it's present
     try {
@@ -27,19 +27,24 @@ test.describe('Functional Tests', () => {
     await page.waitForTimeout(300);
   });
 
-  test('should toggle modal', async ({ page, browserName }) => {
+  test('the big button brings people in', async ({ page }) => {
+    // wait for the title screen to clear
+    await page.waitForTimeout(1500);
+    const counter = page.getByRole('img', { name: /^Population:/ });
+    await expect(counter).toHaveAttribute('aria-label', 'Population: 1');
+    for (let i = 0; i < 5; i++) {
+      await page.locator('.guide-orb').click();
+    }
+    await expect(counter).not.toHaveAttribute('aria-label', 'Population: 1');
+  });
+
+  test('should toggle modal', async ({ page, browserName, isMobile }) => {
     test.skip(
-      browserName === 'webkit' || /Mobile/.test(browserName),
-      'modal dialog interaction flaky on webkit/mobile',
+      browserName === 'webkit' || isMobile,
+      'flaky on webkit; phones sign in from the settings',
     );
 
-    // dismiss any overlays that might intercept interactions
-    try {
-      await page.keyboard.press('Escape');
-      await page.locator('button', { hasText: 'Local Deck' }).click({ timeout: 5000 });
-    } catch {}
-
-    const signInButton = page.locator('header button.btn-primary').first();
+    const signInButton = page.getByRole('button', { name: 'Sign in' });
     await expect(signInButton).toBeVisible({ timeout: 10000 });
 
     // click the sign-in button and then wait for the auth modal content
@@ -78,14 +83,14 @@ test.describe('Functional Tests', () => {
       await page.goto('/tech');
     } catch {}
     await page.waitForLoadState('networkidle').catch(() => {});
-    await expect(page.getByRole('heading', { name: 'ui.techTree' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Technology Tree' })).toBeVisible({
       timeout: 15000,
     });
 
     // wait for first research button and click it
-    const researchButtons = page.getByRole('button', { name: 'ui.research' });
+    const researchButtons = page.getByRole('button', { name: /research/i });
     await researchButtons.first().click({ force: true });
     // after click button text should change to unresearch
-    await expect(researchButtons.first()).toHaveText(/ui\.unresearch/);
+    await expect(researchButtons.first()).toHaveText('Unresearch');
   });
 });

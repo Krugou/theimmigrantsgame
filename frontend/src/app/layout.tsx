@@ -1,8 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Oxanium } from 'next/font/google';
 import './globals.css';
-import '../i18n';
+import I18nProvider from '../components/I18nProvider';
 import { colors } from '../lib/colors';
 import { withBasePath } from '../lib/basePath';
 import { AuthProvider } from '../context/AuthContext';
@@ -13,6 +13,8 @@ import Analytics from '../components/Analytics';
 import { WebVitals } from '../components/WebVitals';
 
 const inter = Inter({ subsets: ['latin'] });
+// matches the lettering on the cover art
+const oxanium = Oxanium({ subsets: ['latin'], variable: '--font-oxanium' });
 
 export const metadata: Metadata = {
   title: 'The Immigrants - Space Colonization',
@@ -35,7 +37,7 @@ const RootLayout = ({
 }>) => {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   return (
-    <html lang="en">
+    <html lang="en" className={oxanium.variable} suppressHydrationWarning>
       <head>
         {gaId && (
           <>
@@ -54,17 +56,19 @@ gtag('config', '${gaId}');
         )}
       </head>
       <body
-        className={`${inter.className} min-h-screen bg-cinematic-bg text-slate-100 overflow-x-hidden pt-8`}
+        className={`${inter.className} min-h-screen bg-cinematic-bg text-slate-100 overflow-x-hidden`}
       >
-        <AuthProvider>
-          <GameProvider>
-            <DisableConsole />
-            <Analytics />
-            <WebVitals />
-            {children}
-            <PWARegister />
-          </GameProvider>
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <GameProvider>
+              <DisableConsole />
+              <Analytics />
+              <WebVitals />
+              {children}
+              <PWARegister />
+            </GameProvider>
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

@@ -12,9 +12,9 @@
   "cancel": "Cancel",
   "error": "Error",
   "success": "Success",
-  "gameSaved": "Game saved successfully!",
+  "gameSaved": "Game saved.",
   "gameLoaded": "Game loaded successfully!",
-  "saveError": "Failed to save game.",
+  "saveError": "The game could not be saved. Try again.",
   "loadError": "Failed to load game.",
   "profileSettings": "Profile & Settings",
   "email": "Email",
@@ -41,7 +41,7 @@
   "tech.efficientTransport": "Efficient Transport",
   "tech.universalHealthcare": "Universal Healthcare",
   "locked": "LOCKED",
-  "nextUnlock": "Next unlock: {{territory}} at {{threshold}} people",
+  "nextUnlock": "Next: {{territory}} at {{threshold}} people",
   "allTerritoriesUnlocked": "All territories unlocked!",
   "settings": "Settings",
   "language": "Language",
@@ -113,55 +113,75 @@
     }
   },
   "auth": {
-    "welcomeBack": "Welcome Back Commander",
-    "registerId": "Register Database ID",
-    "emailLabel": "Transmission Code (Email)",
-    "passwordLabel": "Access Cipher (Password)",
-    "loginBtn": "Initialize Link",
-    "registerBtn": "Register Credentials",
-    "loading": "Establishing Link...",
-    "toggleRegister": "Require new database ID? Register",
-    "toggleLogin": "Existing Commander? Initialize Link",
+    "welcomeBack": "Sign in",
+    "registerId": "Create an account",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "loginBtn": "Sign in",
+    "registerBtn": "Create account",
+    "loading": "One moment…",
+    "toggleRegister": "New here? Create an account",
+    "toggleLogin": "Already have an account? Sign in",
     "configMissing": "Firebase authentication is not configured. Please provide NEXT_PUBLIC_FIREBASE_API_KEY.",
     "errors": {
-      "default": "Authentication failed.",
-      "invalidCredential": "Invalid credential provided.",
-      "userNotFound": "No user found with that email.",
-      "wrongPassword": "Incorrect password.",
-      "emailInUse": "This email is already registered.",
-      "weakPassword": "Password is too weak."
+      "default": "Sign-in failed. Try again.",
+      "invalidCredential": "The email or password is wrong.",
+      "userNotFound": "No account uses that email.",
+      "wrongPassword": "The password is wrong.",
+      "emailInUse": "That email already has an account.",
+      "weakPassword": "Use a password of at least 6 characters."
     }
   },
   "ui": {
-    "subtitle": "From Caves to Space Stations",
-    "commander": "Commander {{name}}",
-    "save": "Save",
-    "signInUp": "Sign In / Sign Up",
-    "totalImmigrants": "Total Immigrants Assisted",
-    "guideImmigrants": "Guide Immigrants",
-    "capacityUsage": "Capacity usage",
-    "eventLog": "Event Log",
-    "awaiting": "Awaiting transmission...",
+    "subtitle": "From caves to space stations",
+    "signInUp": "Sign in",
+    "totalImmigrants": "Arrivals so far",
+    "guideImmigrants": "Guide people in",
+    "capacityUsage": "Room used",
+    "eventLog": "Event log",
+    "awaiting": "Nothing has happened yet. News appears here.",
     "population": "Population",
     "techTree": "Technology Tree",
     "techTreePlaceholder": "Develop research nodes to unlock powerful modifiers.",
     "techTreeComingSoon": "Tech tree coming soon!",
     "research": "Research",
     "unresearch": "Unresearch",
-    "perSecond": "+{{amount}} / sec",
+    "perSecond": "+{{amount}} per second",
     "perClick": "+{{amount}} per click",
-    "statePolicies": "State Policies",
-    "active": "Active",
-    "inactive": "Inactive",
-    "immigrationEffect": "Immigration {{amount}}",
-    "departuresEffect": "Departures {{amount}}"
+    "statePolicies": "Border policy",
+    "immigrationEffect": "Arrivals {{amount}}",
+    "departuresEffect": "Departures {{amount}}",
+    "close": "Close",
+    "full": "Full",
+    "settlingHere": "Settling here now",
+    "opensAt": "Opens at {{amount}} people",
+    "journey": "Journey to the stars",
+    "people": "people",
+    "holdHint": "Tap or click fast, or hold to keep them coming",
+    "readyIn": "About {{time}} without clicking",
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "councilTab": "Upgrades",
+    "logTab": "Log",
+    "sections": "Game sections",
+    "welcomeBack": "Welcome back! {{amount}} people arrived while you were away.",
+    "musicOn": "Turn music on",
+    "musicOff": "Turn music off",
+    "scene": "Your settlement, {{territory}}: {{population}} people"
   },
   "policies": {
     "openBorders": "Open Borders",
     "closedBorders": "Closed Borders",
     "description": {
       "openBorders": "More people arrive, but slightly more leave.",
-      "closedBorders": "Fewer people arrive, but far fewer leave."
+      "closedBorders": "Fewer people arrive, but far fewer leave.",
+      "none": "Arrivals and departures stay as they are."
+    },
+    "short": {
+      "openBorders": "Open",
+      "none": "Balanced",
+      "closedBorders": "Closed"
     }
   },
   "admin": {
@@ -190,5 +210,115 @@
     "test": {
       "key": "auto.test.key"
     }
+  },
+  "log": {
+    "all": "All",
+    "good": "Good",
+    "bad": "Bad",
+    "milestone": "Milestones",
+    "noMatches": "Nothing of this kind yet."
+  },
+  "upgrades": {
+    "title": "Upgrades",
+    "take": "Get",
+    "owned": "Upgrades you have",
+    "welcomeCommittee": {
+      "name": "Welcome Committee",
+      "effect": "+2 people per click"
+    },
+    "advancedAgriculture": {
+      "name": "Advanced Agriculture",
+      "effect": "+10% growth and gains"
+    },
+    "settlerCaravans": {
+      "name": "Settler Caravans",
+      "effect": "+20 people per click"
+    },
+    "efficientTransport": {
+      "name": "Efficient Transport",
+      "effect": "+15% arrivals"
+    },
+    "universalHealthcare": {
+      "name": "Universal Healthcare",
+      "effect": "20% fewer lost in disasters"
+    },
+    "charterFlights": {
+      "name": "Charter Flights",
+      "effect": "+5,000 people per click"
+    },
+    "spaceport": {
+      "name": "Spaceport",
+      "effect": "+1 billion people per click"
+    }
+  },
+  "settingsMenu": {
+    "music": "Music",
+    "sounds": "Sound effects",
+    "contrast": "High contrast",
+    "saveTitle": "Where to save",
+    "local": "This device",
+    "localHint": "Saved in this browser.",
+    "cloud": "Your account",
+    "cloudHint": "Play on any device.",
+    "cloudSignIn": "Sign in to play on any device.",
+    "saveNow": "Save now",
+    "shortcuts": "Keyboard shortcuts",
+    "spaceKey": "Space",
+    "spaceHint": "Guide people in",
+    "musicHint": "Music on or off",
+    "resetTitle": "Start over",
+    "reset": "Delete progress",
+    "resetConfirm": "This deletes every territory, upgrade and milestone. It can't be undone.",
+    "resetYes": "Delete and start over",
+    "resetNo": "Keep playing"
+  },
+  "eras": {
+    "newAge": "A new age begins",
+    "continue": "Continue",
+    "suburban_sprawl": {
+      "name": "Suburban Sprawl",
+      "quote": "From caves to cul-de-sacs — the first neighborhoods take root under an open sky."
+    },
+    "urban_rise": {
+      "name": "The Urban Rise",
+      "quote": "Steel and glass pierce the clouds. The age of cities has begun."
+    },
+    "great_metropolis": {
+      "name": "The Great Metropolis",
+      "quote": "Millions breathe in unison. A single heartbeat echoes across the skyline."
+    },
+    "cave_exit": {
+      "name": "Beyond the Depths",
+      "quote": "We spent an eternity in the dark. Today, the stars are no longer a myth."
+    },
+    "across_the_seas": {
+      "name": "Across the Seas",
+      "quote": "The horizon is not an edge — it is an invitation."
+    },
+    "mountain_frontier": {
+      "name": "The Mountain Frontier",
+      "quote": "Where the air thins, our resolve only grows stronger."
+    },
+    "lunar_footprint": {
+      "name": "Lunar Footprint",
+      "quote": "One small step for an immigrant, one giant leap for civilization."
+    },
+    "orbit_achieved": {
+      "name": "Orbit Achieved",
+      "quote": "Gravity is just a suggestion we have learned to politely decline."
+    },
+    "interstellar": {
+      "name": "The Eternal Shore",
+      "quote": "Earth was a cradle, but one cannot live in a cradle forever."
+    }
+  },
+  "profilePage": {
+    "back": "Back to the game",
+    "title": "Your progress",
+    "population": "People now",
+    "territories": "Territories opened",
+    "playTime": "Time played",
+    "milestones": "Milestones",
+    "noMilestones": "No milestones yet. The first one comes at 10 people."
   }
 }

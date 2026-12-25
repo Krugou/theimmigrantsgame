@@ -23,8 +23,8 @@ const StarField: React.FC<StarFieldProps> = ({ population, territoryCount }) => 
   const starsRef = useRef<Star[]>([]);
   const animRef = useRef<number>(0);
 
-  // Calculate star count based on population (logarithmic scale, capped at 400)
-  const starCount = Math.min(400, 50 + Math.floor(Math.log10(Math.max(1, population)) * 30));
+  // One step per power of ten (capped at 200), so the sky isn't re-scattered on every change
+  const starCount = Math.min(200, 40 + Math.floor(Math.log10(Math.max(1, population))) * 12);
 
   const createStars = useCallback(
     (width: number, height: number) => {
@@ -67,6 +67,9 @@ const StarField: React.FC<StarFieldProps> = ({ population, territoryCount }) => 
 
     resize();
     window.addEventListener('resize', resize);
+
+    // a still sky for players who asked for less motion
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const animate = () => {
       // ctx and canvas are guaranteed to exist at this point (checked above);
@@ -117,7 +120,9 @@ const StarField: React.FC<StarFieldProps> = ({ population, territoryCount }) => 
         }
       }
 
-      animRef.current = requestAnimationFrame(animate);
+      if (!reducedMotion) {
+        animRef.current = requestAnimationFrame(animate);
+      }
     };
 
     animRef.current = requestAnimationFrame(animate);

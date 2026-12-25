@@ -61,6 +61,10 @@ export enum TechId {
   advancedAgriculture = 'advancedAgriculture',
   efficientTransport = 'efficientTransport',
   universalHealthcare = 'universalHealthcare',
+  welcomeCommittee = 'welcomeCommittee',
+  settlerCaravans = 'settlerCaravans',
+  charterFlights = 'charterFlights',
+  spaceport = 'spaceport',
 }
 
 export interface TechNode {
@@ -69,6 +73,10 @@ export interface TechNode {
   description: string;
   // multiplier applied to population change events (generic example)
   populationMultiplier: number;
+  // extra people brought in by every manual click
+  clickBonus?: number;
+  // population needed before the upgrade can be taken in the game
+  requiredPopulation: number;
 }
 
 export interface PolicyCard {

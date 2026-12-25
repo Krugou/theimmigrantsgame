@@ -19,7 +19,7 @@ const Digit: React.FC<DigitProps> = ({ value }) => {
   return (
     <span
       className="inline-block relative overflow-hidden"
-      style={{ width: '0.65em', height: '1.15em' }}
+      style={{ width: '0.65em', height: '1.15em', lineHeight: '1.15em' }}
     >
       {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
         <DigitSpan key={d} digit={d} spring={spring} />
@@ -55,7 +55,10 @@ const DigitSpan: React.FC<DigitSpanProps> = ({ digit, spring }) => {
 /* ── Separator (comma / period) ─────────────────────────────────────── */
 
 const Separator: React.FC<{ char: string }> = ({ char }) => (
-  <span className="inline-block" style={{ width: '0.35em' }}>
+  <span
+    className="inline-block overflow-hidden"
+    style={{ width: '0.35em', height: '1.15em', lineHeight: '1.15em' }}
+  >
     {char}
   </span>
 );
@@ -65,14 +68,21 @@ const Separator: React.FC<{ char: string }> = ({ char }) => (
 interface OdometerCounterProps {
   value: number;
   className?: string;
+  label: string;
+  locale?: string;
 }
 
 /**
  * Odometer-style animated population counter.
  * Each digit rolls independently using framer-motion springs.
  */
-const OdometerCounter: React.FC<OdometerCounterProps> = ({ value, className = '' }) => {
-  const formatted = Math.floor(Math.abs(value)).toLocaleString();
+const OdometerCounter: React.FC<OdometerCounterProps> = ({
+  value,
+  className = '',
+  label,
+  locale,
+}) => {
+  const formatted = Math.floor(Math.abs(value)).toLocaleString(locale);
   const prevRef = useRef(formatted);
 
   useEffect(() => {
@@ -86,7 +96,7 @@ const OdometerCounter: React.FC<OdometerCounterProps> = ({ value, className = ''
     <AnimatePresence mode="popLayout">
       <motion.span
         className={`inline-flex items-baseline ${className}`}
-        aria-label={`Population: ${formatted}`}
+        aria-label={`${label}: ${formatted}`}
         role="img"
       >
         {chars.map((char, i) => {

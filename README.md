@@ -109,13 +109,25 @@ npm --workspace=backend run dev:https   # API over HTTPS on port 3443
 
 - `/admin` – live event management.
 - "Simulate 1 Hour" on the admin page runs 720 ticks instantly.
-- `/tech` – placeholder page for the upcoming tech tree.
+- `/tech` – switches every upgrade on or off without its population requirement.
 
 ### Android
 
 The Android app is built from the same `frontend/` source. See [immigrants-android/README.md](../immigrants-android/README.md).
 
 ## 📖 Game Systems Spec
+
+### Guiding people in
+
+The population grows by itself, but clicking the big button is the fastest way to grow. Hold the button, or press Space, to keep people coming. Each click brings 1% of the population (at least 1), plus the bonus from click upgrades.
+
+### Upgrades
+
+Upgrades are free, but each one needs a certain population first. They are defined in `frontend/src/services/TechService.ts`.
+
+### Ages
+
+The scenery, the shade of blue and the music follow the age: dawn, city (from Urban Center), frontier (from Cave Network) and space (from Lunar Colony). See `frontend/src/models/ageConfig.ts`. The tunes are played live by `frontend/src/lib/musicEngine.ts` and the scenery is a three.js world built in `frontend/src/lib/world3d.ts`, so there are no audio or image files. M turns the music on or off.
 
 ### Events
 

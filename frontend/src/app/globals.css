@@ -9,20 +9,54 @@
   --color-brand-warning: #d29922;
 
   /* cinematic palette for backgrounds / cards */
-  --color-cinematic-bg: #0d1117;
-  --color-cinematic-surface: #161b22;
-  --color-cinematic-card: #21262d;
-  --color-cinematic-border: #30363d;
+  --color-cinematic-bg: #070d1c;
+  --color-cinematic-surface: #0e1830;
+  --color-cinematic-card: #182544;
+  --color-cinematic-border: #29395f;
 
   /* shared values used in TypeScript too */
   --color-logo-accent: #58a6ff;
   --color-theme: #000000;
+
+  /* follows the age the player has reached, see [data-age] below */
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-display: var(--font-oxanium), 'Inter', sans-serif;
+}
+
+/* The game is blue. Each age only shifts the shade a little. */
+:root {
+  --accent: #58a6ff;
+  --accent-deep: #1d4ed8;
+  --accent-ink: #03102b;
+  --glow: 88 166 255;
+}
+:root[data-age='frontier'] {
+  --accent: #56bdff;
+  --accent-deep: #1566c0;
+  --glow: 86 189 255;
+}
+:root[data-age='space'] {
+  --accent: #7fa8ff;
+  --accent-deep: #3040d0;
+  --glow: 127 168 255;
 }
 
 @layer base {
   body {
-    background-color: var(--color-cinematic-bg);
+    background: radial-gradient(120% 70rem at 50% -10rem, #10275a, var(--color-cinematic-bg) 75%)
+      no-repeat var(--color-cinematic-bg);
     color: theme('colors.slate.100');
+  }
+
+  .high-contrast body {
+    background: #000000;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   /* Custom scrollbar matching cinematic style */
@@ -43,18 +77,22 @@
 
   /* Keyboard focus styles for accessibility mastery */
   *:focus-visible {
-    outline: 2px solid var(--color-brand-primary);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
   /* High contrast mode overrides */
-  html.high-contrast {
+  html.high-contrast:root {
     --color-cinematic-bg: #000000;
     --color-cinematic-surface: #111111;
     --color-cinematic-card: #222222;
     --color-cinematic-border: #ffffff;
     --color-brand-primary: #00ffff;
     --color-brand-hover: #00cccc;
+    --accent: #00ffff;
+    --accent-deep: #003c3c;
+    --accent-ink: #000000;
+    --glow: 0 255 255;
   }
 }
 
@@ -91,7 +129,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(88, 166, 255, 0.03), transparent);
+    background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.03), transparent);
     transform: translateX(-100%);
     transition: transform 0s;
     pointer-events: none;
@@ -101,7 +139,7 @@
     transform: translateY(-2px);
     box-shadow:
       theme('boxShadow.md'),
-      0 0 20px rgba(88, 166, 255, 0.05);
+      0 0 20px rgb(var(--glow) / 0.05);
     border-color: theme('colors.slate.400');
   }
 
@@ -130,13 +168,106 @@
   }
 
   .btn-primary {
-    background-color: var(--color-brand-primary);
-    color: white;
+    background-color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-brand-hover);
-    box-shadow: 0 0 15px rgba(88, 166, 255, 0.4);
+    filter: brightness(1.12);
+    box-shadow: 0 0 18px rgb(var(--glow) / 0.35);
+  }
+
+  /* Still panels: cards that hold content but are not clickable themselves */
+  .panel {
+    position: relative;
+    background-color: var(--color-cinematic-surface);
+    background-image: linear-gradient(150deg, rgb(var(--glow) / 0.1), rgb(var(--glow) / 0.025) 60%);
+    border: 1px solid rgb(var(--glow) / 0.2);
+    border-radius: theme('borderRadius.xl');
+    box-shadow: 0 0 24px rgb(var(--glow) / 0.05);
+  }
+
+  /* Sky behind the 3D scene: shown while it loads, or alone where WebGL is missing */
+  .world-sky {
+    background: linear-gradient(#040a1c, #10356f 60%, #2f6fbf);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: theme('borderRadius.lg');
+    color: theme('colors.slate.300');
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .icon-btn:hover {
+    background-color: var(--color-cinematic-card);
+    color: white;
+  }
+
+  /* The big button: a blue planet */
+  .guide-orb {
+    position: relative;
+    width: 13rem;
+    height: 13rem;
+    border-radius: 9999px;
+    cursor: pointer;
+    color: var(--accent-ink);
+    background: radial-gradient(
+      circle at 34% 26%,
+      color-mix(in srgb, var(--accent), white 45%) 0%,
+      var(--accent) 48%,
+      color-mix(in srgb, var(--accent), var(--accent-deep) 60%) 100%
+    );
+    box-shadow:
+      0 0 0 1px rgb(var(--glow) / 0.5),
+      0 0 44px rgb(var(--glow) / 0.28),
+      inset -10px -14px 30px rgb(0 0 0 / 0.22);
+    transition:
+      transform 90ms ease-out,
+      box-shadow 200ms ease;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .guide-orb:hover {
+    transform: scale(1.03);
+    box-shadow:
+      0 0 0 1px rgb(var(--glow) / 0.8),
+      0 0 64px rgb(var(--glow) / 0.45),
+      inset -10px -14px 30px rgb(0 0 0 / 0.22);
+  }
+
+  .guide-orb:active {
+    transform: scale(0.94);
+  }
+
+  .guide-orb:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 6px;
+  }
+
+  .float-number {
+    position: fixed;
+    z-index: 45;
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: white;
+    text-shadow:
+      0 0 2px rgb(0 0 0 / 0.95),
+      0 0 5px rgb(0 0 0 / 0.8),
+      0 2px 8px rgb(0 0 0 / 0.7);
+    animation: float-up 0.95s ease-out forwards;
   }
 
   .btn-secondary {
@@ -152,6 +283,29 @@
 }
 
 /* Cinematic Keyframe Animations */
+@keyframes float-up {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(0.85);
+  }
+  20% {
+    transform: translate(-50%, -110%) scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -420%) scale(1);
+  }
+}
+
+@keyframes card-pulse {
+  from {
+    box-shadow: 0 0 0 2px var(--pulse-color);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -166,12 +320,12 @@
 @keyframes glow-pulse {
   0%,
   100% {
-    text-shadow: 0 0 10px rgba(88, 166, 255, 0.3);
+    text-shadow: 0 0 10px rgb(var(--glow) / 0.3);
   }
   50% {
     text-shadow:
-      0 0 20px rgba(88, 166, 255, 0.6),
-      0 0 40px rgba(88, 166, 255, 0.2);
+      0 0 20px rgb(var(--glow) / 0.6),
+      0 0 40px rgb(var(--glow) / 0.2);
   }
 }
 
@@ -212,7 +366,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(88, 166, 255, 0.05), transparent);
+    background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.05), transparent);
     animation: scan-line 4s ease-in-out infinite;
     pointer-events: none;
   }
@@ -278,15 +432,15 @@
 /* Heartbeat pulse for the 5-second event tick */
 @keyframes heartbeat-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.4);
+    box-shadow: 0 0 0 0 rgb(var(--glow) / 0.4);
     border-color: var(--color-cinematic-border);
   }
   30% {
-    box-shadow: 0 0 15px 2px rgba(88, 166, 255, 0.3);
-    border-color: rgba(88, 166, 255, 0.5);
+    box-shadow: 0 0 15px 2px rgb(var(--glow) / 0.3);
+    border-color: rgb(var(--glow) / 0.5);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(88, 166, 255, 0);
+    box-shadow: 0 0 0 0 rgb(var(--glow) / 0);
     border-color: var(--color-cinematic-border);
   }
 }
@@ -311,10 +465,10 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(88, 166, 255, 0.8) 50%,
+      rgb(var(--glow) / 0.8) 50%,
       transparent 100%
     );
-    box-shadow: 0 0 15px 3px rgba(88, 166, 255, 0.3);
+    box-shadow: 0 0 15px 3px rgb(var(--glow) / 0.3);
     animation: scanner-vertical 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     pointer-events: none;
     z-index: 10;
@@ -337,4 +491,32 @@
   55% {
     opacity: 0;
   }
+}
+
+/* Less motion: keep the feedback, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .float-number {
+    animation: none !important;
+  }
+
+  .scanner-sweep::after {
+    display: none;
+  }
+}
+
+.card-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: card-pulse 0.9s ease-out forwards;
 }

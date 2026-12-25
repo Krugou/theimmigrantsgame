@@ -35,7 +35,9 @@ import { ModifierService } from '../services/ModifierService';
 import { TechService } from '../services/TechService';
 import { SaveService } from '../services/SaveService';
 import { territoryNames } from '../lib/territoryText';
-import StorageModal from '../components/StorageModal';
+import { getAge } from '../models/ageConfig';
+
+export type SaveLocation = 'local' | 'cloud';
 
 export interface LocalizedItem {
   key: string;
@@ -51,14 +53,21 @@ export interface SystemConfig {
   categories: MaybeLocalizedList;
 }
 
+export interface ActiveEra {
+  id: string;
+  name: string;
+  quote: string;
+}
+
 interface GameContextType {
   gameState: GameState;
   manualImmigration: () => void;
   togglePolicy: (id: PolicyId) => void;
   toggleTech: (id: TechId) => void;
   resetGame: () => void;
-  openStorageSettings: () => void;
-  activeEra: { name: string; quote: string; image: string } | null;
+  saveLocation: SaveLocation;
+  setSaveLocation: (location: SaveLocation) => void;
+  activeEra: ActiveEra | null;
   completeEra: () => void;
   latestEvent: GameEvent | null;
   tickCount: number;
@@ -72,9 +81,9 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 // if we add cloud saving the same identifier would be handled by the server
 const STORAGE_KEY = 'immigrants_game_save';
 const CLOUD_SAVE_INTERVAL_MS = 60_000;
-const MANUAL_EVENT_PREFIX = 'manual_';
-const OFFLINE_EVENT_PREFIX = 'offline_';
-const UNLOCK_EVENT_PREFIX = 'unlock_';
+export const MANUAL_EVENT_PREFIX = 'manual_';
+export const OFFLINE_EVENT_PREFIX = 'offline_';
+export const UNLOCK_EVENT_PREFIX = 'unlock_';
 
 const uniqueId = (prefix: string): string =>
   `${prefix}${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
@@ -100,17 +109,13 @@ const restoreSave = (raw: Partial<GameState>): GameState => {
   return { ...state, eventHistory: [offlineEvent, ...state.eventHistory].slice(0, 50) };
 };
 
-// track whether player chose local or cloud persistence; `null` means prompt not answered yet
-
 export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, saveGameStateToCloud, loadGameStateFromCloud } = useAuth();
   const [gameState, setGameState] = useState<GameState>(createInitialGameState());
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Determine where to store game: cloud vs local.  a real cloud
-  // option would involve an auth/login flow and API calls; here we
-  // simply ask once via confirm and use a flag for the rest of the
-  // session.  null indicates the user hasn't chosen yet.
+  // Where to keep the game. `null` means the player never chose: the game then stays on this
+  // device, and follows the account as soon as the player signs in.
   const [useCloud, setUseCloud] = useState<boolean | null>(() => {
     if (typeof window !== 'undefined') {
       const choice = localStorage.getItem('useCloudChoice');
@@ -123,10 +128,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return null;
   });
-  const [showStorageModal, setShowStorageModal] = useState(false);
-  const [activeEra, setActiveEra] = useState<{ name: string; quote: string; image: string } | null>(
-    null,
-  );
+  const [activeEra, setActiveEra] = useState<ActiveEra | null>(null);
   const [tickCount, setTickCount] = useState(0);
   const [sysConfig, setSysConfig] = useState<SystemConfig>({
     territoryTypes: [
@@ -171,13 +173,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fetchConfig();
   }, []);
 
-  useEffect(() => {
-    if (useCloud === null) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShowStorageModal(true);
-    }
-  }, [useCloud]);
-
   // Load the local save. It is kept in cloud mode too, as an offline backup.
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -190,7 +185,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
     setIsLoaded(true);
-  }, [useCloud]);
+  }, []);
+
+  // Colours follow the age the player has reached (see globals.css)
+  const age = getAge(gameState.territories);
+  useEffect(() => {
+    document.documentElement.dataset.age = age;
+  }, [age]);
 
   // Load events from API to bridge with Admin UI
   useEffect(() => {
@@ -265,6 +266,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     cloudApi.current = { saveGameStateToCloud, loadGameStateFromCloud };
   });
   const uid = user?.uid;
+  const cloudEnabled = useCloud ?? Boolean(uid);
   useEffect(() => {
     let cancelled = false;
     let timer: number | undefined;
@@ -294,7 +296,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error('Cloud save unavailable, progress is kept on this device', e);
       }
     };
-    if (useCloud && uid && isLoaded) {
+    if (cloudEnabled && uid && isLoaded) {
       start();
     }
 
@@ -303,7 +305,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearInterval(timer);
       document.removeEventListener('visibilitychange', saveWhenHidden);
     };
-  }, [useCloud, uid, isLoaded]);
+  }, [cloudEnabled, uid, isLoaded]);
 
   const processEvent = useCallback((state: GameState, event: GameEvent): GameState => {
     const newState = { ...state };
@@ -404,9 +406,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (newEra) {
         newState.achievedEras = [...newState.achievedEras, newEra.id];
         setActiveEra({
+          id: newEra.id,
           name: newEra.name,
           quote: newEra.quote,
-          image: newEra.image,
         });
         PopulationService.triggerMilestoneHaptic();
       }
@@ -490,7 +492,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const manualImmigration = useCallback(() => {
     setGameState((prev) => {
-      const amount = PopulationService.manualImmigrationAmount(prev.territories);
+      const amount = ModifierService.manualBaseAmount(prev);
 
       const manualEvent: GameEvent = {
         id: uniqueId(MANUAL_EVENT_PREFIX),
@@ -512,12 +514,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetGame = useCallback(() => {
     const fresh = { ...createInitialGameState(), userId: uid ?? null };
     setGameState(fresh);
-    localStorage.removeItem('useCloudChoice');
     localStorage.removeItem(STORAGE_KEY);
-    if (useCloud && uid) {
+    if (cloudEnabled && uid) {
       cloudApi.current.saveGameStateToCloud(fresh);
     }
-  }, [useCloud, uid]);
+  }, [cloudEnabled, uid]);
 
   // newest world event, ignoring the player's own clicks and bookkeeping entries
   const latestEvent = useMemo(
@@ -531,8 +532,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [gameState.eventHistory],
   );
 
-  const openStorageSettings = useCallback(() => {
-    setShowStorageModal(true);
+  const setSaveLocation = useCallback((location: SaveLocation) => {
+    setUseCloud(location === 'cloud');
+    localStorage.setItem('useCloudChoice', String(location === 'cloud'));
   }, []);
 
   const completeEra = useCallback(() => {
@@ -566,7 +568,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         togglePolicy,
         toggleTech,
         resetGame,
-        openStorageSettings,
+        saveLocation: cloudEnabled ? 'cloud' : 'local',
+        setSaveLocation,
         activeEra,
         completeEra,
         latestEvent,
@@ -576,33 +579,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }}
     >
       {children}
-      {!(typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) && (
-        <StorageModal
-          isOpen={showStorageModal}
-          onClose={() => setShowStorageModal(false)}
-          canClose={useCloud !== null}
-          onSelectLocal={() => {
-            setUseCloud(false);
-            localStorage.setItem('useCloudChoice', 'false');
-            setShowStorageModal(false);
-          }}
-          onSelectCloud={() => {
-            setUseCloud(true);
-            localStorage.setItem('useCloudChoice', 'true');
-            setShowStorageModal(false);
-          }}
-          onReset={() => {
-            if (
-              window.confirm(
-                'Are you absolutely sure you want to reset all game data? This cannot be undone.',
-              )
-            ) {
-              resetGame();
-              setShowStorageModal(false);
-            }
-          }}
-        />
-      )}
     </GameContext.Provider>
   );
 };

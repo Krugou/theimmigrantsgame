@@ -3,10 +3,10 @@ import fs from 'fs';
 import path from 'path';
 
 async function generateIcons() {
-  const masterIconPath = path.resolve('public/master-icon.png');
+  const masterIconPath = path.resolve('art/master-icon.png');
 
   if (!fs.existsSync(masterIconPath)) {
-    console.error('Master icon not found at public/master-icon.png');
+    console.error('Master icon not found at art/master-icon.png');
     process.exit(1);
   }
 
@@ -14,7 +14,7 @@ async function generateIcons() {
     { name: 'icon-192x192.png', size: 192 },
     { name: 'icon-512x512.png', size: 512 },
     { name: 'apple-icon.png', size: 180 },
-    { name: 'favicon.ico', size: 32, format: 'ico' }
+    { name: 'favicon.ico', size: 32, format: 'ico' },
   ];
 
   for (const icon of sizes) {
@@ -30,7 +30,7 @@ async function generateIcons() {
       // Let's stick to png for favicon.ico for simplicity as modern browsers support it, or just use favicon.png.
       // Standard practice: save as favicon.ico (most tools handle png content in ico file or we just use png).
       // Let's generate a 32x32 PNG and name it favicon.ico for now, or better yet, just keep it as favicon.ico but write png buffer.
-       await pipeline.toFile(outputPath);
+      await pipeline.toFile(outputPath);
     } else {
       await pipeline.toFile(outputPath);
     }

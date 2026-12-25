@@ -34,6 +34,13 @@ export class ModifierService {
     return { ...event, populationChange: change };
   }
 
+  /** People one manual click brings in, before event modifiers. */
+  static manualBaseAmount(state: GameState): number {
+    return (
+      PopulationService.manualImmigrationAmount(state.territories) + TechService.clickBonus(state)
+    );
+  }
+
   /** People one manual click brings in, after all modifiers. */
   static manualAmount(state: GameState): number {
     const click: GameEvent = {
@@ -41,7 +48,7 @@ export class ModifierService {
       title: '',
       description: '',
       type: EventType.immigration,
-      populationChange: PopulationService.manualImmigrationAmount(state.territories),
+      populationChange: ModifierService.manualBaseAmount(state),
       timestamp: 0,
       category: EventCategory.opportunity,
     };

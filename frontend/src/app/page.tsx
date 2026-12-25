@@ -1,42 +1,73 @@
-/* eslint-disable */
 'use client';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useGame } from '../context/GameContext';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Footprints, LogOut, Music, Settings, UserCircle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  MANUAL_EVENT_PREFIX,
+  OFFLINE_EVENT_PREFIX,
+  UNLOCK_EVENT_PREFIX,
+  useGame,
+} from '../context/GameContext';
 import { useAuth } from '../context/AuthContext';
 import { useHighContrast } from '../hooks/useHighContrast';
-import { Users, LogOut, Save, Zap, UserCircle, Volume2, VolumeX } from 'lucide-react';
-import Link from 'next/link';
+import { useSoundEngine } from '../hooks/useSoundEngine';
+import { useMusic } from '../hooks/useMusic';
+import { GuidePoint, useGuideAction } from '../hooks/useGuideAction';
+import { useIsClient } from '../hooks/useIsClient';
 import AuthModal from '../components/AuthModal';
-import TerritoryCard from '../components/TerritoryCard';
+import SettingsModal from '../components/SettingsModal';
+import ClickerPanel from '../components/ClickerPanel';
+import WorldScene from '../components/WorldScene';
+import JourneyTrack from '../components/JourneyTrack';
+import TerritoryCard, { LockedTerritoryCard } from '../components/TerritoryCard';
 import EventLog from '../components/EventLog';
 import PolicyManager from '../components/PolicyManager';
-import { useTranslation } from 'react-i18next';
-import i18n from '../i18n';
+import UpgradeShop, { availableUpgrades } from '../components/UpgradeShop';
 import LoadingScreen from '../components/common/LoadingScreen';
 import Logo from '../components/common/Logo';
 import EraOverlay from '../components/common/EraOverlay';
 import StarField from '../components/common/StarField';
-import OdometerCounter from '../components/common/OdometerCounter';
 import { getNextUnlockConfig } from '../models/territoryConfig';
-import { useSoundEngine } from '../hooks/useSoundEngine';
+import { getAge } from '../models/ageConfig';
+import { EventType, GameEvent } from '../models/types';
 import { PopulationService } from '../services/PopulationService';
 import { TechService } from '../services/TechService';
 import { ModifierService } from '../services/ModifierService';
-import { EventType } from '../models/types';
+import { eventText } from '../lib/eventText';
 
 // an event restored from a save is old news: no sound or flash for it
 const FRESH_EVENT_MS = 5000;
-// above this the rolling digits no longer fit on a phone screen
-const ODOMETER_LIMIT = 100_000_000;
+const MAX_FLOATS = 20;
 
-const Home = () => {
-  const { t } = useTranslation();
+const badEvents: EventType[] = [EventType.disaster, EventType.emigration];
+
+type Tab = 'territories' | 'upgrades' | 'log';
+const tabs: { id: Tab; labelKey: string }[] = [
+  { id: 'territories', labelKey: 'territories' },
+  { id: 'upgrades', labelKey: 'ui.councilTab' },
+  { id: 'log', labelKey: 'ui.logTab' },
+];
+
+interface FloatingNumber {
+  id: number;
+  x: number;
+  y: number;
+  text: string;
+}
+
+const Game = () => {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
   const { gameState, manualImmigration, activeEra, completeEra, latestEvent, tickCount } =
     useGame();
-  const { user, signOut, saveGameStateToCloud } = useAuth();
-  const [showAuth, setShowAuth] = useState(false);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const { user, signOut } = useAuth();
+  const [openDialog, setOpenDialog] = useState<'auth' | 'settings' | null>(null);
+  const [tab, setTab] = useState<Tab>('territories');
+  const { isHighContrast, toggle: toggleContrast } = useHighContrast();
+  const age = getAge(gameState.territories);
+  const { isMusicOn, toggleMusic } = useMusic(age);
   const {
     isMuted,
     toggleMute,
@@ -46,105 +77,125 @@ const Home = () => {
     playDisaster,
     playImmigration,
   } = useSoundEngine();
-
-  // HUD reactivity state
   const [hudEffect, setHudEffect] = useState<'glitch' | 'glow' | null>(null);
-  const { toggle: toggleContrast } = useHighContrast();
 
-  const totalPopulation = useMemo(
-    () => Math.floor(PopulationService.totalPopulation(gameState.territories)),
-    [gameState.territories],
+  const { territories } = gameState;
+  const totalPopulation = Math.floor(PopulationService.totalPopulation(territories));
+  const growthMultiplier = TechService.growthMultiplier(gameState);
+  const nextUnlock = getNextUnlockConfig(totalPopulation);
+  const perClick = ModifierService.manualAmount(gameState);
+  const perSecond = Math.min(
+    Math.max(0, PopulationService.totalCapacity(territories) - totalPopulation),
+    PopulationService.naturalGrowth(territories, gameState.gameSpeed, growthMultiplier),
   );
-  const capacityPercentage = useMemo(
-    () => PopulationService.capacityPercentage(gameState.territories),
-    [gameState.territories],
-  );
-  const nextUnlock = useMemo(() => getNextUnlockConfig(totalPopulation), [totalPopulation]);
-  const nextUnlockProgress = useMemo(
-    () =>
-      nextUnlock ? Math.min(100, Math.round((totalPopulation / nextUnlock.threshold) * 100)) : 100,
-    [totalPopulation, nextUnlock],
-  );
+  const settlingId = PopulationService.bestAvailableTerritory(territories).id;
+  const hasUpgrade = availableUpgrades(gameState, totalPopulation).length > 0;
+  const territoryKey = territories.map((territory) => territory.id).join();
+  const unlockedIds = useMemo(() => territoryKey.split(','), [territoryKey]);
 
-  const growthPerSecond = useMemo(() => {
-    const { territories, gameSpeed } = gameState;
-    const room = PopulationService.totalCapacity(territories) - totalPopulation;
-    return Math.min(
-      Math.max(0, room),
-      PopulationService.naturalGrowth(
-        territories,
-        gameSpeed,
-        TechService.growthMultiplier(gameState),
-      ),
-    );
-  }, [gameState, totalPopulation]);
-  const peoplePerClick = useMemo(() => ModifierService.manualAmount(gameState), [gameState]);
+  // ── Guiding people in: the big button, the phone bar and Space ───────
+  const orbRef = useRef<HTMLButtonElement>(null);
+  const floatId = useRef(0);
+  const [floats, setFloats] = useState<FloatingNumber[]>([]);
+  const [arrivals, setArrivals] = useState(0);
 
-  // Keyboard shortcuts: Space -> manual immigration, Ctrl+H -> high-contrast
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.code === 'Space' && e.target === document.body) {
-        e.preventDefault();
-        manualImmigration();
-        playClick();
-      }
-      if (e.ctrlKey && e.key.toLowerCase() === 'h') {
+  const guide = (point: GuidePoint) => {
+    manualImmigration();
+    playClick();
+    setArrivals((n) => n + 1);
+    const orb = orbRef.current?.getBoundingClientRect();
+    const origin = point ?? {
+      x: orb ? orb.left + orb.width / 2 : window.innerWidth / 2,
+      y: orb ? orb.top + orb.height / 3 : window.innerHeight / 2,
+    };
+    floatId.current += 1;
+    const float: FloatingNumber = {
+      id: floatId.current,
+      x: origin.x + (Math.random() - 0.5) * 50,
+      y: origin.y,
+      text: `+${PopulationService.formatRate(perClick, language)}`,
+    };
+    setFloats((prev) => [...prev, float].slice(-MAX_FLOATS));
+  };
+  const guideProps = useGuideAction(guide);
+
+  // On phones a bar with the same button appears once the big one is scrolled away
+  const [isOrbVisible, setIsOrbVisible] = useState(true);
+  useEffect(() => {
+    const orb = orbRef.current;
+    if (!orb || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => setIsOrbVisible(entry.isIntersecting));
+    observer.observe(orb);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (e.ctrlKey && key === 'h') {
         e.preventDefault();
         toggleContrast();
       }
-    },
-    [manualImmigration, playClick, toggleContrast],
-  );
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleKeyDown]);
-
-  // ── HUD reactivity: respond to latest event ──────────────────────────
-  useEffect(() => {
-    // always return a cleanup function to satisfy consistent-return
-    let timer: NodeJS.Timeout | undefined;
-    if (latestEvent && Date.now() - latestEvent.timestamp < FRESH_EVENT_MS) {
-      if (latestEvent.type === EventType.disaster || latestEvent.type === EventType.emigration) {
-        queueMicrotask(() => setHudEffect('glitch'));
-        playDisaster();
-      } else if (
-        latestEvent.type === EventType.immigration ||
-        latestEvent.type === EventType.opportunity
-      ) {
-        queueMicrotask(() => setHudEffect('glow'));
-        playImmigration();
-      } else if (latestEvent.type === EventType.milestone) {
-        queueMicrotask(() => setHudEffect('glow'));
-        playMilestone();
-      }
-      timer = setTimeout(() => setHudEffect(null), 600);
-    }
-    return () => {
-      if (timer) {
-        clearTimeout(timer);
+      const isTyping = e.target instanceof HTMLElement && e.target.matches('input, select');
+      if (key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !isTyping) {
+        toggleMusic();
       }
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [toggleContrast, toggleMusic]);
+
+  // ── World events: sound and a flash ──────────────────────────────────
+  useEffect(() => {
+    if (!latestEvent || Date.now() - latestEvent.timestamp > FRESH_EVENT_MS) {
+      return undefined;
+    }
+    const isBad = badEvents.includes(latestEvent.type);
+    if (isBad) {
+      playDisaster();
+    } else if (latestEvent.type === EventType.milestone) {
+      playMilestone();
+    } else {
+      playImmigration();
+    }
+    queueMicrotask(() => setHudEffect(isBad ? 'glitch' : 'glow'));
+    const timer = setTimeout(() => setHudEffect(null), 600);
+    return () => clearTimeout(timer);
   }, [latestEvent, playDisaster, playImmigration, playMilestone]);
 
-  // Build dynamic HUD classes
-  const hudClasses = useMemo(() => {
-    const base =
-      'cinematic-card mb-8 flex flex-col md:flex-row justify-between items-center gap-8 bg-linear-to-br from-slate-800/80 to-slate-900 border-brand-primary/30 shadow-[0_0_20px_rgba(88,166,255,0.05)]';
-    return hudEffect === 'glitch' ? `${base} hud-glitch` : base;
-  }, [hudEffect]);
+  const news = gameState.eventHistory.find(
+    (e) => !e.id.startsWith(MANUAL_EVENT_PREFIX) && !e.id.startsWith(OFFLINE_EVENT_PREFIX),
+  );
+  const newsChange = Math.round(news?.populationChange ?? 0);
+
+  // ── Welcome back: only for a gain found in this visit ────────────────
+  const [openedAt] = useState(() => Date.now());
+  const [isWelcomeClosed, setIsWelcomeClosed] = useState(false);
+  const offline: GameEvent | undefined = gameState.eventHistory.find(
+    (e) => e.id.startsWith(OFFLINE_EVENT_PREFIX) && e.timestamp >= openedAt - 1000,
+  );
+
+  // the count in the tab title lets players keep an eye on the game from another tab
+  const compactPopulation = PopulationService.formatCompact(totalPopulation, language);
+  useEffect(() => {
+    document.title = `${compactPopulation} · ${t('appTitle')}`;
+  }, [compactPopulation, t]);
+
+  const shownOn = (id: Tab) => (tab === id ? '' : 'hidden lg:block');
 
   return (
-    <div className="container mx-auto px-4 lg:px-8 animate-fade-in max-w-7xl relative pb-20">
-      <StarField population={totalPopulation} territoryCount={gameState.territories.length} />
-      {isInitialLoading && <LoadingScreen onFinished={() => setIsInitialLoading(false)} />}
+    <div className="relative mx-auto max-w-[1560px] px-4 pb-28 lg:px-6 lg:pb-10">
+      <StarField population={totalPopulation} territoryCount={territories.length} />
 
       {activeEra && (
         <EraOverlay
-          eraName={activeEra.name}
-          quote={activeEra.quote}
-          imagePath={activeEra.image}
+          key={activeEra.id}
+          eraName={t(`eras.${activeEra.id}.name`, { defaultValue: activeEra.name })}
+          quote={t(`eras.${activeEra.id}.quote`, { defaultValue: activeEra.quote })}
+          population={totalPopulation}
+          age={age}
           onFinished={() => {
             completeEra();
             playEraChime();
@@ -152,226 +203,273 @@ const Home = () => {
         />
       )}
 
-      {/* Screen-reader heading */}
-      <h1 className="sr-only">{t('appTitle')}</h1>
+      {floats.map((float) => (
+        <span
+          key={float.id}
+          aria-hidden="true"
+          className="float-number"
+          style={{ left: float.x, top: float.y }}
+          onAnimationEnd={() => setFloats((prev) => prev.filter((f) => f.id !== float.id))}
+        >
+          {float.text}
+        </span>
+      ))}
 
-      {/* Header */}
-      {process.env.NODE_ENV !== 'production' && (
-        <div className="mb-4 text-right flex flex-col gap-1">
-          <Link
-            href="/admin"
-            className="text-xs text-brand-warning underline hover:text-brand-primary"
+      <header className="relative z-10 flex items-center justify-between gap-3 py-3">
+        <h1 className="m-0">
+          <span className="sr-only">{t('appTitle')}</span>
+          <Logo className="w-40 sm:w-64" />
+        </h1>
+        <nav className="flex items-center" aria-label={t('settings')}>
+          {process.env.NODE_ENV !== 'production' && (
+            <Link href="/admin" className="mr-2 hidden text-xs text-slate-400 underline sm:block">
+              Admin
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={toggleMusic}
+            className="icon-btn relative"
+            aria-label={t(isMusicOn ? 'ui.musicOff' : 'ui.musicOn')}
+            title={t(isMusicOn ? 'ui.musicOff' : 'ui.musicOn')}
           >
-            Admin Dashboard
-          </Link>
+            <Music size={20} aria-hidden="true" className={isMusicOn ? 'text-accent' : ''} />
+            {!isMusicOn && (
+              <span
+                aria-hidden="true"
+                className="absolute h-0.5 w-6 -rotate-45 rounded bg-slate-300"
+              />
+            )}
+          </button>
           <Link
-            href="/tech"
-            className="text-xs text-brand-warning underline hover:text-brand-primary"
+            href="/profile"
+            className="icon-btn"
+            aria-label={t('profilePage.title')}
+            title={t('profilePage.title')}
           >
-            Tech Tree (dev)
+            <UserCircle size={20} aria-hidden="true" />
           </Link>
-        </div>
-      )}
-      <header className="glass flex flex-col md:flex-row justify-between items-start md:items-center mb-8 pb-6 border-b border-cinematic-border gap-4">
-        <div>
-          <Logo className="w-64 md:w-80 -ml-4" />
-          <p className="text-slate-400 m-0 text-lg mt-1">{t('ui.subtitle')}</p>
-        </div>
-
-        <div className="flex gap-4 items-center">
+          <button
+            type="button"
+            onClick={() => setOpenDialog('settings')}
+            className="icon-btn"
+            aria-label={t('settings')}
+            title={t('settings')}
+          >
+            <Settings size={20} aria-hidden="true" />
+          </button>
           {user ? (
-            <div className="flex gap-4 items-center flex-wrap">
-              <Link
-                href="/profile"
-                className="flex items-center gap-2 group p-2 -ml-2 rounded-lg hover:bg-cinematic-surface transition-colors cursor-pointer text-sm text-slate-300 hover:text-white"
-              >
-                <UserCircle
-                  size={18}
-                  className="text-brand-primary group-hover:drop-shadow-[0_0_8px_rgba(88,166,255,0.8)] transition-all"
-                />
-                {t('ui.commander', { name: user.displayName || 'Unknown' })}
-              </Link>
-              <button
-                className="btn btn-secondary px-4 py-2"
-                onClick={() => saveGameStateToCloud(gameState)}
-                title={t('ui.save')}
-              >
-                <Save size={16} /> {t('ui.save')}
-              </button>
-              <button className="btn btn-secondary px-3 py-2" onClick={signOut} title="Sign Out">
-                <LogOut size={16} />
-              </button>
-            </div>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={signOut}
+              aria-label={t('signOut')}
+              title={t('signOut')}
+            >
+              <LogOut size={20} aria-hidden="true" />
+            </button>
           ) : (
-            <button className="btn btn-primary px-6 py-2" onClick={() => setShowAuth(true)}>
+            <button
+              type="button"
+              className="btn btn-secondary ml-2 min-h-11 px-4 max-sm:hidden"
+              onClick={() => setOpenDialog('auth')}
+            >
               {t('ui.signInUp')}
             </button>
           )}
-          <select
-            className="bg-cinematic-surface border border-cinematic-border text-white px-2 py-1 rounded"
-            value={i18n.language}
-            aria-label="Select Language"
-            onChange={(e) => i18n.changeLanguage(e.target.value)}
-          >
-            <option value="en">EN</option>
-            <option value="fi">FI</option>
-          </select>
-          <button
-            onClick={toggleMute}
-            className="btn btn-secondary px-2 py-2"
-            aria-label={isMuted ? 'Unmute sounds' : 'Mute sounds'}
-            title={isMuted ? 'Unmute' : 'Mute'}
-          >
-            {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-          <button
-            data-testid="contrast-toggle"
-            onClick={toggleContrast}
-            className="btn btn-secondary px-2 py-2 ml-2"
-            aria-label="Toggle high contrast mode"
-            title="High Contrast (Ctrl+H)"
-          >
-            HC
-          </button>
-        </div>
+        </nav>
       </header>
 
-      <div className={hudClasses}>
-        {/* Only this overlay re-mounts per tick, so the button keeps focus and never drops a click */}
+      {offline && !isWelcomeClosed && (
         <div
-          key={`heartbeat-${tickCount}`}
-          aria-hidden="true"
-          className="hud-heartbeat absolute inset-0 rounded-xl border border-transparent pointer-events-none"
-        />
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-6 w-full md:w-auto">
-          <div>
-            <div className="text-sm text-slate-400 flex items-center gap-2 mb-1">
-              <Users size={16} /> {t('totalPopulation', { population: '' }).replace(':', '').trim()}
-            </div>
-            <div
-              className={`text-5xl md:text-6xl font-extrabold leading-none hud-glow relative ${
-                hudEffect === 'glow' ? 'text-brand-success' : 'text-brand-primary'
-              }`}
+          role="status"
+          className="panel relative z-10 mb-4 flex items-center gap-3 py-2 pl-4 pr-2"
+        >
+          <p className="m-0 flex-1 text-sm font-medium text-white">
+            {t('ui.welcomeBack', {
+              amount: PopulationService.formatCompact(offline.populationChange, language),
+            })}
+          </p>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('ui.close')}
+            onClick={() => setIsWelcomeClosed(true)}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <main className="relative z-10 grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_330px]">
+        <div className="lg:sticky lg:top-4 lg:row-span-2 xl:row-span-1">
+          <ClickerPanel
+            population={totalPopulation}
+            perSecond={perSecond}
+            perClick={perClick}
+            arrivals={gameState.totalImmigrants}
+            capacityPercentage={PopulationService.capacityPercentage(territories)}
+            nextUnlock={nextUnlock}
+            secondsToUnlock={
+              nextUnlock
+                ? PopulationService.secondsUntil(
+                    totalPopulation,
+                    nextUnlock.threshold,
+                    growthMultiplier,
+                  )
+                : 0
+            }
+            hudEffect={hudEffect}
+            tickCount={tickCount}
+            orbRef={orbRef}
+            guideProps={guideProps}
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="panel relative h-60 overflow-hidden md:h-96">
+            <WorldScene
+              population={totalPopulation}
+              age={age}
+              arrivals={arrivals}
+              isPaused={activeEra !== null}
+              label={t('ui.scene', {
+                territory: t(`territory.${territories[territories.length - 1].id}.name`),
+                population: compactPopulation,
+              })}
+            />
+            <p
+              aria-live="polite"
+              className="absolute left-3 top-3 m-0 max-w-[calc(100%-1.5rem)] truncate rounded-lg bg-black/65 px-3 py-1.5 text-sm text-white empty:hidden"
             >
-              {totalPopulation < ODOMETER_LIMIT ? (
-                <OdometerCounter value={totalPopulation} />
-              ) : (
-                PopulationService.formatCompact(totalPopulation, i18n.language)
+              {news && (
+                <>
+                  {eventText(
+                    // an unlock is only news with the name of the new territory in it
+                    news.id.startsWith(UNLOCK_EVENT_PREFIX) ? news.description : news.title,
+                    language,
+                  )}
+                  {newsChange !== 0 && (
+                    <span
+                      className={`ml-2 font-semibold ${newsChange > 0 ? 'text-brand-success' : 'text-brand-danger'}`}
+                    >
+                      {newsChange > 0 ? '+' : '−'}
+                      {PopulationService.formatCompact(Math.abs(newsChange), language)}
+                    </span>
+                  )}
+                </>
               )}
-            </div>
-            <div className="text-sm text-brand-success mt-2">
-              {t('ui.perSecond', {
-                amount: PopulationService.formatRate(growthPerSecond, i18n.language),
-              })}
-            </div>
+            </p>
           </div>
-          <div className="md:pl-8 md:border-l border-cinematic-border pt-4 md:pt-0 border-t md:border-t-0 w-full md:w-auto">
-            <div className="text-sm text-slate-400 mb-1">{t('ui.totalImmigrants')}</div>
-            <div className="text-3xl font-bold text-slate-200">
-              {PopulationService.formatCompact(gameState.totalImmigrants, i18n.language)}
-            </div>
-          </div>
-        </div>
 
-        <div className="flex flex-col items-center w-full md:w-72">
-          <div className="flex flex-col w-full gap-2">
-            <button
-              className="btn btn-primary w-full p-4 text-lg animate-pulse hover:animate-none"
-              onClick={() => {
-                manualImmigration();
-                playClick();
-              }}
-            >
-              <Zap size={20} /> {t('ui.guideImmigrants')}
-            </button>
-            <div className="text-xs text-slate-300 text-center">
-              {t('ui.perClick', {
-                amount: PopulationService.formatRate(peoplePerClick, i18n.language),
-              })}
-            </div>
-            {process.env.NODE_ENV !== 'production' && (
+          <JourneyTrack unlockedIds={unlockedIds} />
+
+          <div
+            className="panel grid grid-cols-3 gap-1 p-1 lg:hidden"
+            role="group"
+            aria-label={t('ui.sections')}
+          >
+            {tabs.map(({ id, labelKey }) => (
               <button
-                className="btn btn-secondary w-full p-2 text-sm border-dashed border-cinematic-border text-slate-400 hover:text-white bg-slate-800/50"
-                onClick={() => {
-                  // Trigger 10 manual immigration bursts for development testing
-                  for (let i = 0; i < 10; i++) {
-                    manualImmigration();
-                  }
-                }}
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                onClick={() => setTab(id)}
+                className={`relative min-h-11 cursor-pointer rounded-lg text-sm font-medium ${
+                  tab === id ? 'bg-accent text-accent-ink' : 'text-slate-300'
+                }`}
               >
-                <Zap size={14} className="inline mr-1" /> [DEV] 10x Immigrants
+                {t(labelKey)}
+                {id === 'upgrades' && hasUpgrade && tab !== id && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-2 top-2 size-2 rounded-full bg-accent"
+                  />
+                )}
               </button>
-            )}
-          </div>
-          <div className="mt-4 w-full">
-            <div className="flex justify-between text-xs text-slate-300 mb-1">
-              <span>{t('ui.capacityUsage')}</span>
-              <span>{capacityPercentage}%</span>
-            </div>
-            <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div
-                className={`h-full transition-all duration-300 ${capacityPercentage > 90 ? 'bg-brand-danger' : 'bg-brand-primary'}`}
-                style={{ width: `${capacityPercentage}%` }}
-              />
-            </div>
-          </div>
-
-          {nextUnlock && (
-            <div className="mt-3 w-full">
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
-                <span>
-                  {t('nextUnlock', {
-                    territory: t(nextUnlock.nameKey),
-                    threshold: PopulationService.formatCompact(nextUnlock.threshold, i18n.language),
-                  })}
-                </span>
-                <span>{nextUnlockProgress}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-brand-warning/70 transition-all duration-500"
-                  style={{ width: `${nextUnlockProgress}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Left Column: Territories */}
-        <div className="lg:col-span-3">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-white">
-              {t('territories')}{' '}
-              <span className="text-slate-400 text-lg font-normal">
-                ({gameState.territories.length})
-              </span>
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 scanner-sweep relative">
-            {gameState.territories.map((territory) => (
-              <TerritoryCard key={territory.id} territory={territory} />
             ))}
           </div>
+
+          <section className={shownOn('territories')} aria-labelledby="territories-title">
+            <h2 id="territories-title" className="m-0 mb-3 text-lg font-semibold text-white">
+              {t('territories')}
+            </h2>
+            <div className="scanner-sweep relative grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+              {territories.map((territory) => (
+                <TerritoryCard
+                  key={territory.id}
+                  territory={territory}
+                  isSettling={territory.id === settlingId}
+                  event={latestEvent?.targetTerritoryId === territory.id ? latestEvent : null}
+                />
+              ))}
+              {nextUnlock && <LockedTerritoryCard config={nextUnlock} />}
+            </div>
+          </section>
         </div>
 
-        {/* Right Column: Policies & Event Log */}
-        <div className="flex flex-col gap-6 h-full">
-          <PolicyManager />
-
-          <div className="flex flex-col h-full">
-            <h2 className="text-xl font-bold text-white mb-4">{t('ui.eventLog')}</h2>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 xl:col-start-3">
+          <div className={shownOn('upgrades')}>
+            <div className="flex flex-col gap-4">
+              <UpgradeShop population={totalPopulation} onUpgrade={playMilestone} />
+              <PolicyManager />
+            </div>
+          </div>
+          <div className={shownOn('log')}>
             <EventLog events={gameState.eventHistory} />
           </div>
         </div>
-      </div>
+      </main>
 
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+      {!isOrbVisible && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-cinematic-border bg-cinematic-bg/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="min-w-0 flex-1">
+            <div className="font-display text-xl font-bold tabular-nums text-white">
+              {compactPopulation}
+            </div>
+            <div className="truncate text-xs text-accent">
+              {t('ui.perSecond', { amount: PopulationService.formatRate(perSecond, language) })}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary min-h-12 touch-manipulation select-none"
+            {...guideProps}
+          >
+            <Footprints size={18} aria-hidden="true" /> {t('ui.guideImmigrants')}
+          </button>
+        </div>
+      )}
+
+      {openDialog === 'auth' && <AuthModal onClose={() => setOpenDialog(null)} />}
+      {openDialog === 'settings' && (
+        <SettingsModal
+          onClose={() => setOpenDialog(null)}
+          onSignIn={() => setOpenDialog('auth')}
+          isMusicOn={isMusicOn}
+          toggleMusic={toggleMusic}
+          isSoundOn={!isMuted}
+          toggleSound={toggleMute}
+          isHighContrast={isHighContrast}
+          toggleContrast={toggleContrast}
+        />
+      )}
     </div>
   );
 };
 
-Home.displayName = 'Home';
+/** Language, sound settings and the save exist only in the browser, so the game starts there. */
+const Home = () => {
+  const isClient = useIsClient();
+  const [isTitleShown, setIsTitleShown] = useState(true);
+  const hideTitle = useCallback(() => setIsTitleShown(false), []);
+
+  return (
+    <>
+      {isTitleShown && <LoadingScreen isReady={isClient} onFinished={hideTitle} />}
+      {isClient && <Game />}
+    </>
+  );
+};
 
 export default Home;

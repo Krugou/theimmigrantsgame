@@ -84,33 +84,37 @@ const AuthModal = ({ onClose }: Props) => {
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {error && (
-          <div className="p-3 bg-brand-danger/10 text-brand-danger border border-brand-danger/20 rounded-md text-sm">
+          <div
+            role="alert"
+            className="p-3 bg-brand-danger/10 text-brand-danger border border-brand-danger/20 rounded-md text-sm"
+          >
             {error}
           </div>
         )}
 
         <div className="flex flex-col gap-1.5">
-          <Label>{t('auth.emailLabel')}</Label>
+          <Label htmlFor="auth-email">{t('auth.emailLabel')}</Label>
           <Input
             icon={<Mail size={16} />}
+            id="auth-email"
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="commander@earth.gsa"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label>{t('auth.passwordLabel')}</Label>
+          <Label htmlFor="auth-password">{t('auth.passwordLabel')}</Label>
           <Input
             icon={<Lock size={16} />}
+            id="auth-password"
             type="password"
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="tracking-widest"
-            placeholder="••••••••"
           />
         </div>
 
@@ -123,7 +127,7 @@ const AuthModal = ({ onClose }: Props) => {
         <button
           type="button"
           onClick={() => setIsLogin(!isLogin)}
-          className="text-brand-primary hover:text-brand-hover text-sm font-medium hover:underline transition-colors"
+          className="text-accent text-sm min-h-11 cursor-pointer font-medium hover:underline transition-colors"
         >
           {isLogin ? t('auth.toggleRegister') : t('auth.toggleLogin')}
         </button>

@@ -1,140 +1,127 @@
-import React from 'react';
-import { GameEvent, EventType } from '../models/types';
-import { TrendingUp, TrendingDown, Star, Activity } from 'lucide-react';
+import React, { useState } from 'react';
+import { Activity, LucideIcon, Star, TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Text from './common/Text';
+import { Virtuoso } from 'react-virtuoso';
+import { EventType, GameEvent } from '../models/types';
+import { eventText } from '../lib/eventText';
+import { PopulationService } from '../services/PopulationService';
 
 interface Props {
   events: GameEvent[];
 }
 
-const getEventStyles = (type: EventType) => {
-  switch (type) {
-    case EventType.opportunity:
-    case EventType.immigration:
-      return {
-        icon: <TrendingUp size={16} className="text-brand-success" />,
-        borderColor: 'border-brand-success',
-        bgColor: 'bg-brand-success/10',
-        textColor: 'text-brand-success',
-      };
-    case EventType.disaster:
-    case EventType.emigration:
-      return {
-        icon: <TrendingDown size={16} className="text-brand-danger" />,
-        borderColor: 'border-brand-danger',
-        bgColor: 'bg-brand-danger/10',
-        textColor: 'text-brand-danger',
-      };
-    case EventType.milestone:
-      return {
-        icon: (
-          <Star
-            size={16}
-            className="text-brand-warning drop-shadow-[0_0_8px_rgba(210,153,34,0.5)]"
-            fill="currentColor"
-          />
-        ),
-        borderColor: 'border-brand-warning',
-        bgColor: 'bg-brand-warning/15',
-        textColor: 'text-brand-warning',
-      };
-    default:
-      return {
-        icon: <Activity size={16} className="text-slate-400" />,
-        borderColor: 'border-cinematic-border',
-        bgColor: 'bg-cinematic-surface',
-        textColor: 'text-slate-300',
-      };
-  }
+type Tone = 'good' | 'bad' | 'milestone';
+type Filter = 'all' | Tone;
+
+const filters: Filter[] = ['all', 'good', 'bad', 'milestone'];
+const VIRTUALIZE_ABOVE = 100;
+
+const tones: Record<EventType, Tone> = {
+  [EventType.opportunity]: 'good',
+  [EventType.immigration]: 'good',
+  [EventType.disaster]: 'bad',
+  [EventType.emigration]: 'bad',
+  [EventType.milestone]: 'milestone',
 };
 
-import { Virtuoso } from 'react-virtuoso';
+const styles: Record<Tone, { icon: LucideIcon; color: string }> = {
+  good: { icon: TrendingUp, color: 'text-brand-success' },
+  bad: { icon: TrendingDown, color: 'text-brand-danger' },
+  milestone: { icon: Star, color: 'text-brand-warning' },
+};
+
+const EventRow = ({ event, language }: { event: GameEvent; language?: string }) => {
+  const { icon: Icon, color } = styles[tones[event.type]] ?? {
+    icon: Activity,
+    color: 'text-slate-400',
+  };
+  const change = Math.round(event.populationChange);
+  return (
+    <div id={`event-row-${event.id}`} className="flex gap-3 border-b border-white/5 py-2.5">
+      <Icon size={16} aria-hidden="true" className={`mt-0.5 shrink-0 ${color}`} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-sm font-medium text-white">{eventText(event.title, language)}</span>
+          {change !== 0 && (
+            <span className={`shrink-0 text-sm font-semibold tabular-nums ${color}`}>
+              {change > 0 ? '+' : '−'}
+              {PopulationService.formatCompact(Math.abs(change), language)}
+            </span>
+          )}
+        </div>
+        <p className="m-0 mt-0.5 text-xs leading-relaxed text-slate-400">
+          {eventText(event.description, language)}
+        </p>
+        <time className="text-xs text-slate-400">
+          {new Date(event.timestamp).toLocaleTimeString(language, {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </time>
+      </div>
+    </div>
+  );
+};
 
 const EventLog = React.memo(({ events }: Props) => {
   const { t, i18n } = useTranslation();
-  if (events.length === 0) {
-    return (
-      <div
-        id="event-log-empty"
-        className="cinematic-card h-full min-h-[400px] flex items-center justify-center border-dashed border-cinematic-border"
-      >
-        <Text as="p" variant="muted" className="text-sm italic">
-          {t('ui.awaiting')}
-        </Text>
-      </div>
-    );
-  }
+  const [filter, setFilter] = useState<Filter>('all');
+  const visible = filter === 'all' ? events : events.filter((e) => tones[e.type] === filter);
 
-  // render helper extracted for reuse with virtualization
-  const renderItem = (e: GameEvent) => {
-    const style = getEventStyles(e.type);
-    const timeStr = new Date(e.timestamp).toLocaleTimeString();
-    const lang = (i18n.language?.split('-')[0] as 'en' | 'fi') || 'en';
-
-    const title = typeof e.title === 'object' ? e.title[lang] || e.title.en : e.title;
-    const description =
-      typeof e.description === 'object' ? e.description[lang] || e.description.en : e.description;
-
-    return (
-      <div
-        key={e.id}
-        id={`event-row-${e.id}`}
-        className={`animate-slide-up p-3 rounded-md border-l-4 ${style.bgColor} ${style.borderColor} transition-all hover:brightness-110`}
-      >
-        <div className="flex justify-between items-center mb-1" id={`event-row-header-${e.id}`}>
-          <div className="flex items-center gap-2">
-            {style.icon}
-            <Text as="span" variant="base" className="text-sm font-bold tracking-wide">
-              {title}
-            </Text>
-          </div>
-          <Text as="span" variant="muted" className="text-xs font-mono">
-            {timeStr}
-          </Text>
-        </div>
-
-        <Text as="p" className="text-xs text-slate-300 my-2 leading-relaxed">
-          {description}
-        </Text>
-
-        {Math.round(e.populationChange) !== 0 && (
-          <div className={`text-xs font-bold ${style.textColor}`}>
-            {e.populationChange > 0 ? '+' : ''}
-            {Math.round(e.populationChange).toLocaleString()} {t('ui.population')}
-          </div>
-        )}
-      </div>
-    );
+  const renderList = () => {
+    if (visible.length === 0) {
+      return (
+        <p id="event-log-empty" className="m-0 py-8 text-center text-sm text-slate-400">
+          {events.length === 0 ? t('ui.awaiting') : t('log.noMatches')}
+        </p>
+      );
+    }
+    if (visible.length > VIRTUALIZE_ABOVE) {
+      return (
+        <Virtuoso
+          data={visible}
+          itemContent={(_, event) => <EventRow event={event} language={i18n?.language} />}
+          style={{ height: '420px' }}
+        />
+      );
+    }
+    return visible.map((event) => (
+      <EventRow key={event.id} event={event} language={i18n?.language} />
+    ));
   };
 
-  // choose virtualization threshold
-  if (events.length > 100) {
-    return (
+  return (
+    <section className="panel p-4" aria-labelledby="log-title">
+      <h2 id="log-title" className="m-0 mb-3 text-base font-semibold text-white">
+        {t('ui.eventLog')}
+      </h2>
+      <div className="mb-1 flex flex-wrap gap-1">
+        {filters.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={filter === id}
+            onClick={() => setFilter(id)}
+            className={`min-h-8 cursor-pointer rounded-full px-3 text-xs font-medium transition-colors ${
+              filter === id ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            {t(`log.${id}`)}
+          </button>
+        ))}
+      </div>
+      {/* Not a live region: every click updates it. World events are announced by the news line. */}
       <div
         role="log"
-        aria-live="polite"
-        aria-label="Game event log"
-        className="cinematic-card h-full overflow-hidden"
+        aria-live="off"
+        aria-labelledby="log-title"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="max-h-[420px] overflow-y-auto rounded pr-1"
       >
-        <Virtuoso
-          data={events}
-          itemContent={(index, e) => renderItem(e)}
-          style={{ height: '600px' }}
-        />
+        {renderList()}
       </div>
-    );
-  }
-
-  return (
-    <div
-      role="log"
-      aria-live="polite"
-      aria-label="Game event log"
-      className="cinematic-card h-full max-h-[600px] overflow-y-auto flex flex-col gap-3 scroll-smooth"
-    >
-      {events.map((e) => renderItem(e))}
-    </div>
+    </section>
   );
 });
 

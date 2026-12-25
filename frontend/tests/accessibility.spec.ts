@@ -18,7 +18,7 @@ test.describe('Accessibility', () => {
       await page.goto('/');
     } catch {}
     // wait for the app to settle after navigation
-    await page.waitForSelector('text=appTitle', { timeout: 60000 });
+    await page.locator('.guide-orb').waitFor({ timeout: 60000 });
     await page.waitForLoadState('networkidle').catch(() => {});
     // extra pause to avoid racing with HMR reloads
     await page.waitForTimeout(500);

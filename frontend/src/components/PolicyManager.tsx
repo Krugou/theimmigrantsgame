@@ -1,78 +1,69 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../context/GameContext';
+import { PolicyId } from '../models/types';
 import { policyCatalog } from '../services/PolicyService';
-import { Shield, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 const asPercent = (multiplier: number): string => {
   const percent = Math.round((multiplier - 1) * 100);
   return `${percent > 0 ? '+' : ''}${percent}%`;
 };
 
+const effectColor = (isGood: boolean): string =>
+  isGood ? 'text-brand-success' : 'text-brand-danger';
+
+/** Only one border policy can be active, so it is a single three-way choice. */
+const choices: (PolicyId | null)[] = [PolicyId.openBorders, null, PolicyId.closedBorders];
+
 const PolicyManager: React.FC = () => {
   const { t } = useTranslation();
   const { gameState, togglePolicy } = useGame();
+  const activeId = gameState.policies[0] ?? null;
+  const active = activeId ? policyCatalog[activeId] : null;
+
+  const select = (id: PolicyId | null) => {
+    const changed = id ?? activeId;
+    if (id !== activeId && changed) {
+      togglePolicy(changed); // toggling the active policy turns it off
+    }
+  };
 
   return (
-    <div className="cinematic-card flex flex-col max-h-[400px]">
-      <div className="flex items-center gap-2 mb-4 border-b border-cinematic-border pb-3">
-        <Shield className="text-brand-warning" size={20} />
-        <h3 className="text-xl font-bold">{t('ui.statePolicies')}</h3>
+    <section className="panel p-4" aria-labelledby="policy-title">
+      <h2 id="policy-title" className="m-0 mb-3 text-base font-semibold text-white">
+        {t('ui.statePolicies')}
+      </h2>
+      <div className="grid grid-cols-3 gap-1 rounded-lg bg-black/30 p-1">
+        {choices.map((id) => (
+          <button
+            key={id ?? 'none'}
+            type="button"
+            aria-pressed={id === activeId}
+            onClick={() => select(id)}
+            className={`min-h-11 cursor-pointer rounded-md px-2 text-sm font-medium transition-colors ${
+              id === activeId
+                ? 'bg-accent text-accent-ink'
+                : 'text-slate-300 hover:bg-white/5 hover:text-white'
+            }`}
+          >
+            {t(`policies.short.${id ?? 'none'}`)}
+          </button>
+        ))}
       </div>
-
-      <div className="flex flex-col gap-3 overflow-y-auto pr-2 pb-2">
-        {Object.values(policyCatalog).map((policy) => {
-          const isActive = gameState.policies.includes(policy.id);
-
-          return (
-            <button
-              type="button"
-              aria-pressed={isActive}
-              key={policy.id}
-              className={`p-3 rounded-md border text-sm text-left transition-all cursor-pointer flex flex-col gap-1 ${
-                isActive
-                  ? 'bg-brand-primary/20 border-brand-primary/50 hover:bg-brand-primary/30'
-                  : 'bg-slate-800/50 border-slate-700 hover:bg-slate-700/50'
-              }`}
-              onClick={() => togglePolicy(policy.id)}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <div className="font-bold text-slate-200 flex items-center gap-2">
-                  {isActive ? (
-                    <ShieldCheck size={16} className="text-brand-primary" />
-                  ) : (
-                    <ShieldAlert size={16} className="text-slate-500" />
-                  )}
-                  {t(`policies.${policy.id}`)}
-                </div>
-                <div className="text-[10px] font-mono px-2 py-0.5 rounded bg-black/40 text-slate-300 uppercase tracking-widest">
-                  {isActive ? t('ui.active') : t('ui.inactive')}
-                </div>
-              </div>
-              <p className="text-slate-400 text-xs mt-1 leading-relaxed">
-                {t(`policies.description.${policy.id}`)}
-              </p>
-              <div className="mt-2 text-xs font-mono font-bold flex flex-wrap gap-x-4">
-                <span
-                  className={
-                    policy.immigrationMultiplier > 1 ? 'text-brand-success' : 'text-brand-danger'
-                  }
-                >
-                  {t('ui.immigrationEffect', { amount: asPercent(policy.immigrationMultiplier) })}
-                </span>
-                <span
-                  className={
-                    policy.emigrationMultiplier < 1 ? 'text-brand-success' : 'text-brand-danger'
-                  }
-                >
-                  {t('ui.departuresEffect', { amount: asPercent(policy.emigrationMultiplier) })}
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+      <p className="m-0 mt-3 text-sm text-slate-300">
+        {t(`policies.description.${activeId ?? 'none'}`)}
+      </p>
+      {active && (
+        <p className="m-0 mt-1 flex flex-wrap gap-x-4 text-sm font-medium">
+          <span className={effectColor(active.immigrationMultiplier > 1)}>
+            {t('ui.immigrationEffect', { amount: asPercent(active.immigrationMultiplier) })}
+          </span>
+          <span className={effectColor(active.emigrationMultiplier < 1)}>
+            {t('ui.departuresEffect', { amount: asPercent(active.emigrationMultiplier) })}
+          </span>
+        </p>
+      )}
+    </section>
   );
 };
 

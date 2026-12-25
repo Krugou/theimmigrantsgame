@@ -111,6 +111,15 @@ export class PopulationService {
     );
   }
 
+  /** Seconds of natural growth until `target` people, ignoring events and clicks.
+   *  @returns 0 when already reached. */
+  static secondsUntil(population: number, target: number, growthMultiplier: number = 1): number {
+    if (population >= target) {
+      return 0;
+    }
+    return Math.log(target / Math.max(1, population)) / (NATURAL_GROWTH_RATE * growthMultiplier);
+  }
+
   /** Settle `amount` people, filling territories in order and spilling over when full.
    *  @returns New territory array; people beyond total capacity are dropped. */
   static distributePopulation(territories: Territory[], amount: number): Territory[] {

@@ -1,120 +1,119 @@
 import React from 'react';
-import { Territory, TerritoryType } from '../models/types';
-import {
-  Building2,
-  Home,
-  Trees,
-  Waves,
-  Mountain,
-  Sun,
-  Snowflake,
-  Moon,
-  Rocket,
-  AlertCircle,
-  Tent,
-} from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Text from './common/Text';
+import { EventType, GameEvent, Territory } from '../models/types';
+import { TerritoryConfig } from '../models/territoryConfig';
 import { PopulationService } from '../services/PopulationService';
+import { territoryVisuals } from '../lib/territoryVisuals';
 
 interface Props {
   territory: Territory;
+  /** New arrivals are moving here right now. */
+  isSettling?: boolean;
+  /** Latest world event, if it happened in this territory. */
+  event?: GameEvent | null;
 }
 
-const getIconForType = (type: TerritoryType) => {
-  switch (type) {
-    case TerritoryType.rural:
-      return <Trees size={20} className="text-brand-success" />;
-    case TerritoryType.suburbs:
-      return <Home size={20} className="text-brand-primary" />;
-    case TerritoryType.urban:
-      return <Building2 size={20} className="text-brand-primary" />;
-    case TerritoryType.metropolis:
-      return <Building2 size={20} className="text-brand-warning" />;
-    case TerritoryType.border:
-      return <AlertCircle size={20} className="text-brand-danger" />;
-    case TerritoryType.coastal:
-      return <Waves size={20} className="text-brand-primary" />;
-    case TerritoryType.caves:
-      return <Tent size={20} className="text-slate-400" />;
-    case TerritoryType.underground:
-      return <Tent size={20} className="text-brand-warning" />;
-    case TerritoryType.mountains:
-      return <Mountain size={20} className="text-slate-300" />;
-    case TerritoryType.desert:
-      return <Sun size={20} className="text-brand-warning" />;
-    case TerritoryType.arctic:
-      return <Snowflake size={20} className="text-brand-primary" />;
-    case TerritoryType.moon:
-      return (
-        <Moon size={20} className="text-slate-200 drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]" />
-      );
-    case TerritoryType.orbital:
-      return <Rocket size={20} className="text-brand-primary" />;
-    case TerritoryType.spaceStation:
-      return <Rocket size={20} className="text-brand-success" />;
-    case TerritoryType.interstellar:
-      return <Rocket size={20} className="text-brand-warning shadow-md" />;
-    default:
-      return <Home size={20} className="text-slate-400" />;
-  }
-};
+const isBadNews = (event: GameEvent): boolean =>
+  event.type === EventType.disaster || event.type === EventType.emigration;
 
-const TerritoryCard = React.memo(({ territory }: Props) => {
+const TerritoryCard = React.memo(({ territory, isSettling = false, event }: Props) => {
   const { t, i18n } = useTranslation();
   const name = t(`territory.${territory.id}.name`);
   const percentage = Math.min(100, (territory.population / territory.capacity) * 100);
-  const isDanger = percentage >= 90;
+  const isFull = percentage >= 99.95;
+  const { icon: Icon, color } = territoryVisuals[territory.type];
 
   return (
-    <div
-      className="cinematic-card flex flex-col gap-4 group"
-      role="article"
-      aria-label={`Territory: ${name}`}
+    <article
+      className="panel flex flex-col gap-3 p-4 animate-slide-up"
+      aria-label={name}
+      style={isSettling ? { borderColor: color } : undefined}
     >
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 bg-slate-800 rounded-lg group-hover:bg-slate-700 transition-colors border border-cinematic-border">
-            {getIconForType(territory.type)}
-          </div>
-          <h3 className="text-lg font-bold text-white tracking-wide m-0 leading-tight min-w-0 wrap-anywhere hyphens-auto">
+      {event && (
+        <span
+          key={event.id}
+          aria-hidden="true"
+          className="card-pulse"
+          style={
+            {
+              '--pulse-color': isBadNews(event)
+                ? 'var(--color-brand-danger)'
+                : 'var(--color-brand-success)',
+            } as React.CSSProperties
+          }
+        />
+      )}
+      <div className="flex items-start gap-3">
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-lg"
+          style={{ color, backgroundColor: `${color}1f` }}
+        >
+          <Icon size={20} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="m-0 text-base font-semibold leading-tight text-white wrap-anywhere hyphens-auto">
             {name}
           </h3>
+          <p className="m-0 mt-1 text-xs leading-relaxed text-slate-400">
+            {t(`territory.${territory.id}.description`)}
+          </p>
         </div>
       </div>
 
-      <Text variant="muted" className="text-sm min-h-[48px] m-0 leading-relaxed">
-        {t(`territory.${territory.id}.description`)}
-      </Text>
-
-      <div className="mt-auto pt-2 border-t border-cinematic-border/50">
-        <div className="flex justify-between items-center text-xs text-slate-300 mb-2">
-          <Text as="span" className="font-medium tracking-wide">
-            {t('ui.population')}
-          </Text>
-          <Text
-            as="span"
-            variant="base"
-            className="font-bold bg-slate-800 px-2 py-0.5 rounded-md border border-cinematic-border"
-          >
-            {PopulationService.formatCompact(territory.population, i18n?.language)}{' '}
-            <Text as="span" variant="muted" className="mx-1">
-              /
-            </Text>{' '}
-            {PopulationService.formatCompact(territory.capacity, i18n?.language)}
-          </Text>
+      <div className="mt-auto">
+        <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
+          <span className="font-display font-semibold tabular-nums text-white">
+            {PopulationService.formatCompact(territory.population, i18n?.language)}
+            <span className="font-normal text-slate-400">
+              {' / '}
+              {PopulationService.formatCompact(territory.capacity, i18n?.language)}
+            </span>
+          </span>
+          {isFull && (
+            <span className="flex items-center gap-1 text-xs text-slate-300">
+              <Check size={14} aria-hidden="true" /> {t('ui.full')}
+            </span>
+          )}
+          {isSettling && !isFull && (
+            <span className="text-xs font-medium" style={{ color }}>
+              {t('ui.settlingHere')}
+            </span>
+          )}
         </div>
-        <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden shadow-inner border border-cinematic-bg">
+        <div className="h-1.5 overflow-hidden rounded-full bg-black/40">
           <div
-            className={`h-full transition-all duration-500 ease-out ${isDanger ? 'bg-brand-danger shadow-[0_0_10px_rgba(248,81,73,0.6)]' : 'bg-brand-primary shadow-[0_0_10px_rgba(88,166,255,0.4)]'}`}
-            style={{ width: `${percentage}%` }}
+            className="h-full rounded-full transition-[width] duration-500 ease-out"
+            style={{ width: `${percentage}%`, backgroundColor: color, opacity: isFull ? 0.55 : 1 }}
           />
         </div>
       </div>
-    </div>
+    </article>
   );
 });
 
 TerritoryCard.displayName = 'TerritoryCard';
+
+/** Teaser for the next territory, so there is always something to look forward to. */
+export const LockedTerritoryCard = ({ config }: { config: TerritoryConfig }) => {
+  const { t, i18n } = useTranslation();
+  return (
+    <article className="flex items-center gap-3 rounded-xl border border-dashed border-slate-600 p-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-slate-800/60 text-slate-400">
+        <Lock size={18} aria-hidden="true" />
+      </span>
+      <div>
+        <h3 className="m-0 text-base font-semibold leading-tight text-slate-300">
+          {t(config.nameKey)}
+        </h3>
+        <p className="m-0 mt-1 text-xs text-slate-400">
+          {t('ui.opensAt', {
+            amount: PopulationService.formatCompact(config.threshold, i18n?.language),
+          })}
+        </p>
+      </div>
+    </article>
+  );
+};
 
 export default TerritoryCard;

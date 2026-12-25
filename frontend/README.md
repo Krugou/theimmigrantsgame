@@ -18,6 +18,7 @@ This is the frontend for the Immigrants Game project, built with Next.js and Rea
   - `components/`, `context/`, `hooks/`, `services/`, `workers/` — game UI and logic
   - `locales/` — translations
 - `public/` — Static assets
+- `art/` — The original artwork that the 3D world is modelled on, and the app icon (not shipped)
 - `scripts/` — tooling (translation check, icon generation)
 - `next.config.mjs` — build configuration (see Build targets)
 - `package.json` — scripts and dependencies

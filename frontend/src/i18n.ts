@@ -26,4 +26,13 @@ i18n
     },
   });
 
+// screen readers pick their voice from the page language
+if (typeof document !== 'undefined') {
+  const setPageLanguage = (language: string) => {
+    document.documentElement.lang = language.split('-')[0];
+  };
+  setPageLanguage(i18n.language || 'en');
+  i18n.on('languageChanged', setPageLanguage);
+}
+
 export default i18n;

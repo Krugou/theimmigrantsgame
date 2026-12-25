@@ -24,7 +24,8 @@ describe('EventLog', () => {
   it('renders a normal list when events are few', () => {
     const events = Array.from({ length: 5 }, () => makeEvent());
     const { container } = render(<EventLog events={events} />);
-    const expectedTitle = typeof events[0].title === 'object' ? events[0].title.en : events[0].title;
+    const expectedTitle =
+      typeof events[0].title === 'object' ? events[0].title.en : events[0].title;
     const matches = screen.getAllByText(expectedTitle);
     expect(matches.length).toBe(events.length);
     // ensure list container is direct map (no virtuoso wrapper)

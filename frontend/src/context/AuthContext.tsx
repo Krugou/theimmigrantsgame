@@ -10,7 +10,8 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signOut: () => Promise<void>;
-  saveGameStateToCloud: (state: unknown) => Promise<void>;
+  /** Resolves to whether the save reached the cloud. */
+  saveGameStateToCloud: (state: unknown) => Promise<boolean>;
   loadGameStateFromCloud: () => Promise<unknown | null>;
 }
 
@@ -58,14 +59,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveGameStateToCloud = async (state: unknown) => {
     if (!user) {
-      return;
+      return false;
     }
     try {
       const stateRef = doc(db, 'saves', user.uid);
       await setDoc(stateRef, state);
+      return true;
     } catch (e: unknown) {
       console.error('Error saving game state to cloud (permission?)', e);
-      // optionally notify the UI that the save failed because of permissions
+      return false;
     }
   };
 

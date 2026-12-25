@@ -8,6 +8,8 @@ vi.mock('./AuthContext', () => ({
   useAuth: () => ({
     user: { uid: 'test-user' },
     loading: false,
+    saveGameStateToCloud: async () => true,
+    loadGameStateFromCloud: async () => null,
   }),
 }));
 

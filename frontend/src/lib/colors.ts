@@ -10,10 +10,10 @@ export const colors = {
   brandWarning: '#d29922',
 
   // "cinematic" background/surface shades
-  cinematicBg: '#0d1117',
-  cinematicSurface: '#161b22',
-  cinematicCard: '#21262d',
-  cinematicBorder: '#30363d',
+  cinematicBg: '#070d1c',
+  cinematicSurface: '#0e1830',
+  cinematicCard: '#182544',
+  cinematicBorder: '#29395f',
 
   // miscellaneous
   logoAccent: '#58a6ff',
